@@ -1,0 +1,84 @@
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { api } from "../api/client";
+import type { Post, Visibility } from "../api/types";
+import { useAuth } from "../auth";
+import { ErrorNote } from "../components/ui";
+
+export default function NewPost() {
+  const { me } = useAuth();
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [caption, setCaption] = useState("");
+  const [visibility, setVisibility] = useState<Visibility>("public");
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const isCreator = me?.role === "creator" || me?.subscriptionPriceCents;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!file) return setError("Choose an image first");
+    setBusy(true);
+    setError(null);
+    const fd = new FormData();
+    fd.append("image", file);
+    fd.append("caption", caption);
+    fd.append("visibility", visibility);
+    try {
+      const post = await api<Post>("/posts", { method: "POST", body: fd });
+      await qc.invalidateQueries();
+      nav(`/p/${post.id}`);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mx-auto grid max-w-xl gap-5">
+      <h1 className="font-display text-2xl font-bold">New post</h1>
+      <label htmlFor="new-image" className="card grid aspect-square cursor-pointer place-items-center overflow-hidden border-dashed text-center text-sm text-neutral-500 hover:bg-neutral-50">
+        {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <span>Click to choose a photo<br />JPEG, PNG, WebP or GIF, up to 8 MB</span>}
+      </label>
+      <input
+        id="new-image"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        className="sr-only"
+        onChange={(e) => {
+          const f = e.target.files?.[0] ?? null;
+          setFile(f);
+          setPreview(f ? URL.createObjectURL(f) : null);
+        }}
+      />
+      <div>
+        <label className="label" htmlFor="new-caption">Caption</label>
+        <textarea id="new-caption" className="input min-h-24" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={2200} />
+      </div>
+      <fieldset className="grid gap-2">
+        <legend className="label">Who can see it</legend>
+        {(
+          [
+            ["public", "Everyone"],
+            ["followers", "Followers only"],
+            ["subscribers", "Paying subscribers only"],
+          ] as const
+        ).map(([v, label]) => (
+          <label key={v} className={`flex items-center gap-2 text-sm ${v === "subscribers" && !isCreator ? "opacity-50" : ""}`}>
+            <input type="radio" name="visibility" value={v} checked={visibility === v} disabled={v === "subscribers" && !isCreator} onChange={() => setVisibility(v)} />
+            {label}
+          </label>
+        ))}
+        {!isCreator && (
+          <p className="text-xs text-neutral-500">To post for subscribers, set a monthly price in <Link to="/settings" className="font-semibold text-brand-600">Settings</Link>.</p>
+        )}
+      </fieldset>
+      <ErrorNote error={error} />
+      <button className="btn-primary" disabled={busy || !file}>{busy ? "Sharing…" : "Share"}</button>
+    </form>
+  );
+}

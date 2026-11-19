@@ -1,0 +1,167 @@
+// Shutterbox data model. Integer auto-increment IDs are deliberate:
+// they make IDOR easy to discover by counting up (see docs/idor-writeups).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  creator
+  admin
+}
+
+enum Visibility {
+  public
+  followers
+  subscribers
+}
+
+enum SubscriptionStatus {
+  pending
+  active
+  canceled
+  past_due
+}
+
+model User {
+  id                     Int       @id @default(autoincrement())
+  username               String    @unique
+  email                  String    @unique
+  passwordHash           String
+  role                   Role      @default(user)
+  displayName            String    @default("")
+  bio                    String    @default("")
+  isPrivate              Boolean   @default(false)
+  subscriptionPriceCents Int?
+  bannedAt               DateTime?
+  createdAt              DateTime  @default(now())
+
+  posts         Post[]
+  comments      Comment[]
+  likes         Like[]
+  following     Follow[]       @relation("follower")
+  followers     Follow[]       @relation("following")
+  subscriptions Subscription[] @relation("subscriber")
+  subscribers   Subscription[] @relation("creator")
+  conversations Conversation[]
+  messages      Message[]
+  reports       Report[]
+  auditLogs     AuditLog[]
+}
+
+model Post {
+  id         Int        @id @default(autoincrement())
+  authorId   Int
+  author     User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  imagePath  String
+  caption    String     @default("")
+  visibility Visibility @default(public)
+  createdAt  DateTime   @default(now())
+
+  comments Comment[]
+  likes    Like[]
+  reports  Report[]
+
+  @@index([authorId, createdAt])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Like {
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, postId])
+}
+
+model Follow {
+  followerId  Int
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId Int
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+}
+
+model Subscription {
+  id               Int                @id @default(autoincrement())
+  subscriberId     Int
+  subscriber       User               @relation("subscriber", fields: [subscriberId], references: [id], onDelete: Cascade)
+  creatorId        Int
+  creator          User               @relation("creator", fields: [creatorId], references: [id], onDelete: Cascade)
+  status           SubscriptionStatus @default(pending)
+  priceCents       Int
+  providerRef      String             @unique
+  currentPeriodEnd DateTime?
+  createdAt        DateTime           @default(now())
+
+  invoices Invoice[]
+
+  @@index([subscriberId, creatorId])
+}
+
+model Invoice {
+  id             Int          @id @default(autoincrement())
+  subscriptionId Int
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  amountCents    Int
+  last4          String
+  billingName    String
+  billingAddress String
+  paidAt         DateTime     @default(now())
+}
+
+model Conversation {
+  id           Int       @id @default(autoincrement())
+  participants User[]
+  messages     Message[]
+  createdAt    DateTime  @default(now())
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       Int
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  createdAt      DateTime     @default(now())
+}
+
+model Report {
+  id         Int       @id @default(autoincrement())
+  postId     Int
+  post       Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  reporterId Int
+  reporter   User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  adminId   Int
+  admin     User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,56 @@
+import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import { db } from "../lib/db.js";
+import { HttpError } from "../lib/http.js";
+import type { Me } from "../lib/access.js";
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    interface Request {
+      me?: Me;
+    }
+  }
+}
+
+export const COOKIE = "sb_session";
+const SECRET = process.env.JWT_SECRET ?? "dev-only-change-me";
+
+export function signSession(userId: number) {
+  return jwt.sign({ sub: String(userId) }, SECRET, { expiresIn: "7d" });
+}
+
+export const cookieOptions = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: false, // localhost lab; set true behind HTTPS
+  maxAge: 7 * 24 * 3600 * 1000,
+};
+
+/** Reads the session cookie if present. Never rejects; use requireAuth for that. */
+export async function loadUser(req: Request, _res: Response, next: NextFunction) {
+  const token = req.cookies?.[COOKIE];
+  if (!token) return next();
+  try {
+    const payload = jwt.verify(token, SECRET) as { sub: string };
+    const user = await db.user.findUnique({
+      where: { id: Number(payload.sub) },
+      select: { id: true, role: true, username: true, bannedAt: true },
+    });
+    if (user && !user.bannedAt) req.me = { id: user.id, role: user.role, username: user.username };
+  } catch {
+    /* invalid or expired token: treat as logged out */
+  }
+  next();
+}
+
+export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+  if (!req.me) throw new HttpError(401, "Log in to continue");
+  next();
+}
+
+/** Narrow req.me after requireAuth has run. */
+export function me(req: Request): Me {
+  if (!req.me) throw new HttpError(401, "Log in to continue");
+  return req.me;
+}
