@@ -73,6 +73,13 @@ All of this is in the Vercel website.
 Everything else on the Vercel project page (Fluid Compute, Deployment Protection, Function Region,
 analytics) can stay at its default.
 
+## If a deployment fails instantly with "Error"
+
+On Vercel's free Hobby plan, a push only deploys when its commit author is the Vercel account
+owner. Commits made by anyone else, including Claude Code committing under its own name, show
+**Error** with no build time and no log. Click **⋯ → Redeploy** on the newest deployment while signed
+in to Vercel to build it anyway, or push the change yourself.
+
 ## Keeping a public lab safe
 
 A deployed lab is reachable by anyone who has the link, and the flaws are real. The data is fake,
