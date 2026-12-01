@@ -1,13 +1,22 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "./api/client";
-import type { Me } from "./api/types";
+import type { Me, Role } from "./api/types";
+
+// No sign-up, log-in or passwords: you always act as one of the seeded lab users.
+// The server picks "eve" by default; switchTo() changes who you are.
+export interface LabUser {
+  id: number;
+  username: string;
+  displayName: string;
+  role: Role;
+}
 
 interface AuthState {
   me: Me | null;
   loading: boolean;
-  refresh: () => Promise<void>;
-  logout: () => Promise<void>;
+  users: LabUser[];
+  switchTo: (username: string) => Promise<void>;
 }
 
 const Ctx = createContext<AuthState>(null!);
@@ -26,16 +35,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     staleTime: 60_000,
   });
+  const users = useQuery({ queryKey: ["lab-users"], queryFn: () => api<LabUser[]>("/auth/users"), staleTime: 60_000 });
   const value: AuthState = {
     me: q.data ?? null,
     loading: q.isLoading,
-    refresh: async () => {
-      await qc.invalidateQueries();
-    },
-    logout: async () => {
-      await api("/auth/logout", { method: "POST" });
-      qc.removeQueries();
-      await qc.invalidateQueries({ queryKey: ["me"] });
+    users: users.data ?? [],
+    switchTo: async (username) => {
+      await api("/auth/switch", { method: "POST", json: { username } });
+      // Everything on screen belonged to the previous user: clear it and fetch again.
+      await qc.resetQueries();
     },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

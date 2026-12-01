@@ -45,9 +45,11 @@ Neon Postgres database connected from Vercel's Storage tab. **Render or any Dock
 `render.yaml` or the root `Dockerfile`. Anyone with the link can use a deployed lab, so keep only
 fake data in it. Step-by-step instructions and how it works: [docs/deployment.md](docs/deployment.md).
 
-## Lab accounts
+## Lab users
 
-Every password is `password123`.
+There is no sign-up, log-in or password. The site opens straight into the feed as **eve**, the
+attacker. To see things from another user's side (a victim, or the admin panel), pick them in the
+**Viewing as** menu at the bottom of the sidebar (top bar on phones).
 
 | Username | Role | Why it exists |
 |---|---|---|
@@ -103,10 +105,10 @@ shutterbox/
 │  └─ src/
 │     ├─ app.ts              the Express app (routes, middleware, errors)
 │     ├─ server.ts           runs app.ts as a normal server
-│     ├─ middleware/         auth (JWT cookie), requireAdmin, rateLimit, labGate
+│     ├─ middleware/         auth (which lab user you are), requireAdmin
 │     ├─ lib/access.ts       every ownership / visibility rule
 │     ├─ lib/lab.ts          LAB_MODE switch and flaw list
-│     ├─ routes/             auth, users, posts, follows, messages, subscriptions, admin
+│     ├─ routes/             auth (Viewing as), users, posts, follows, messages, subscriptions, admin
 │     └─ services/billing.ts mock payment provider with signed webhook
 ├─ frontend/                 React + Vite + Tailwind + TanStack Query
 │  └─ src/

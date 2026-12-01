@@ -91,7 +91,7 @@ flowchart LR
     A["Admin pages<br/>/admin/*"]
   end
   subgraph API["Express API :4000"]
-    MW["Middleware<br/>auth (JWT cookie) → role check → rate limit"]
+    MW["Middleware<br/>who you are (Viewing as, eve by default) → role check"]
     R["Routes / controllers<br/>users · posts · comments · follows<br/>messages · subscriptions · admin"]
     ACL{{"Ownership / access checks<br/>(removed on purpose in VULN mode)"}}
     PAY["Billing service<br/>mock or Stripe test mode"]
@@ -116,7 +116,7 @@ flowchart LR
     <div class="layer" style="--c:var(--fe)"><span class="tag">frontend/</span><h3>React + Vite + Tailwind</h3>
       <ul><li>React Router for pages, incl. <code>/admin</code></li><li>TanStack Query for API calls and caching</li><li>No ad slots anywhere; feed is chronological from people you follow</li><li>Locked posts show a blurred preview and a Subscribe button</li></ul></div>
     <div class="layer" style="--c:var(--be)"><span class="tag">backend/</span><h3>Node + Express (TypeScript)</h3>
-      <ul><li>JWT in an httpOnly cookie, bcrypt passwords</li><li>Zod for request validation</li><li>Multer for uploads; photos are saved in the database so serverless hosts work</li><li><code>LAB_MODE=vuln|secure</code> toggles every IDOR check</li></ul></div>
+      <ul><li>No sign-up, log-in or passwords: you act as a seeded lab user (eve by default), switched with the “Viewing as” menu and remembered in a signed cookie</li><li>Zod for request validation</li><li>Multer for uploads; photos are saved in the database so serverless hosts work</li><li><code>LAB_MODE=vuln|secure</code> toggles every IDOR check</li></ul></div>
     <div class="layer" style="--c:var(--db)"><span class="tag">db/</span><h3>PostgreSQL + Prisma</h3>
       <ul><li>Prisma schema is the single source of truth for tables</li><li>Integer auto-increment IDs, which makes IDOR easy to find by counting up</li><li>Seed script creates users, creators, premium posts, DMs, invoices</li></ul></div>
   </div>
@@ -148,7 +148,6 @@ erDiagram
     int id PK
     string username UK
     string email UK
-    string passwordHash
     enum role "user | creator | admin"
     string bio
     bool isPrivate
@@ -227,7 +226,8 @@ erDiagram
   <table>
     <thead><tr><th>Method · Path</th><th>Does</th><th>Guard (secure mode)</th><th></th></tr></thead>
     <tbody>
-      <tr><td><code>POST /auth/register · /login · /logout</code></td><td>Account and session</td><td>none</td><td></td></tr>
+      <tr><td><code>GET /auth/users · POST /auth/switch</code></td><td>“Viewing as”: list lab users, act as one</td><td>none</td><td></td></tr>
+      <tr><td><code>GET /auth/me</code></td><td>The lab user you are acting as</td><td>none</td><td></td></tr>
       <tr><td><code>GET /feed</code></td><td>Posts from people you follow, newest first</td><td>logged in</td><td></td></tr>
       <tr><td><code>GET /users/:username</code></td><td>Profile and grid</td><td>respects isPrivate</td><td></td></tr>
       <tr><td><code>PATCH /users/:id</code></td><td>Edit profile, email, bio</td><td><code>:id === me.id</code></td><td><span class="pill v">IDOR-2</span></td></tr>
@@ -260,7 +260,7 @@ sequenceDiagram
   participant API as Express API
   participant DB as PostgreSQL
   B->>API: GET /api/posts/412 (cookie: JWT)
-  API->>API: auth middleware → me = user 7
+  API->>API: Viewing as cookie → me = user 7
   API->>DB: find post 412
   DB-->>API: post (author 3, visibility = subscribers)
   API->>DB: active subscription where subscriber 7, creator 3?
@@ -321,7 +321,7 @@ sequenceDiagram
 <section id="idor">
   <h2>Planned IDOR flaws</h2>
   <p>Each flaw is one missing line in one controller, so you can point to it in your report. All of them are fixed when <code>LAB_MODE=secure</code>.</p>
-  <p class="warn"><strong>Anyone with the link can use a deployed lab, and these flaws are real.</strong> Use only the seeded fake data and test cards, never a real email or password, and switch to <code>LAB_MODE=secure</code> when you aren't demonstrating.</p>
+  <p class="warn"><strong>Anyone with the link can use a deployed lab, and these flaws are real.</strong> Use only the seeded fake data and test cards, never real personal details, and switch to <code>LAB_MODE=secure</code> when you aren't demonstrating.</p>
 
   <div class="vuln"><div class="head"><h3>IDOR-1 · Premium content bypass</h3><span class="pill v">horizontal · read</span></div>
     <p><code>GET /api/posts/:id</code> returns subscriber-only posts to anyone who changes the number. This is the flagship flaw because it directly defeats the subscription feature.</p>
@@ -335,7 +335,7 @@ return res.json(post);</pre></div>
     </div></div>
 
   <div class="vuln"><div class="head"><h3>IDOR-2 · Edit someone else's profile</h3><span class="pill v">horizontal · write</span></div>
-    <p><code>PATCH /api/users/:id</code> trusts the ID in the URL. Changing another user's email lets an attacker take over the account through password reset.</p>
+    <p><code>PATCH /api/users/:id</code> trusts the ID in the URL. Eve can rewrite anyone's bio, email, privacy setting or subscription price.</p>
     <div class="cmp">
       <div><div class="lbl v">Vulnerable</div><pre class="code">await db.user.update({ where: { id: +req.params.id }, data });</pre></div>
       <div><div class="lbl s">Secure</div><pre class="code">if (+req.params.id !== me.id) return res.sendStatus(403);
@@ -352,7 +352,7 @@ await db.user.update({ where: { id: me.id }, data });</pre></div>
     <p><code>GET /api/invoices/:id</code> leaks billing name, card last4 and which creators someone pays for.</p></div>
 
   <div class="vuln"><div class="head"><h3>IDOR-6 · Promote yourself to admin</h3><span class="pill v">vertical · write</span></div>
-    <p><code>PATCH /api/admin/users/:id</code> hides the button in the UI but the API only checks login, not <code>role === admin</code>. A user can send <code>{ "role": "admin" }</code> for their own ID.</p></div>
+    <p><code>PATCH /api/admin/users/:id</code> hides the button in the UI but the API only checks that a lab user is set, not <code>role === admin</code>. A user can send <code>{ "role": "admin" }</code> for their own ID.</p></div>
 </section>
 
 <section id="admin">
@@ -385,10 +385,10 @@ await db.user.update({ where: { id: me.id }, data });</pre></div>
 │  └─ src/
 │     ├─ app.ts              <span class="c"># the Express app (used by server.ts and api/index.ts)</span>
 │     ├─ server.ts           <span class="c"># runs app.ts as a normal server</span>
-│     ├─ middleware/         <span class="c"># auth.ts, requireAdmin.ts, rateLimit.ts</span>
+│     ├─ middleware/         <span class="c"># auth.ts (which lab user you are), requireAdmin.ts</span>
 │     ├─ lib/access.ts       <span class="c"># canView(), isParticipant(), isOwner(), skipped when LAB_MODE=vuln</span>
 │     ├─ lib/lab.ts          <span class="c"># LAB_MODE switch and flaw list</span>
-│     ├─ routes/             <span class="c"># auth, users, posts, follows, messages,</span>
+│     ├─ routes/             <span class="c"># auth (Viewing as), users, posts, follows, messages,</span>
 │     │                      <span class="c">#   subscriptions, billing, invoices, admin</span>
 │     └─ services/billing.ts <span class="c"># mock payment provider with signed webhook</span>
 ├─ frontend/
@@ -428,7 +428,7 @@ flowchart TB
   <h2>Build status</h2>
   <p>All steps are built and tested. Step-by-step setup is in <code>docs/deployment.md</code>.</p>
   <ol class="plan">
-    <li><h3>Skeleton and database <span class="pill s">done</span></h3><p>Docker Compose, Prisma schema and migrations, seed data, login and register.</p></li>
+    <li><h3>Skeleton and database <span class="pill s">done</span></h3><p>Docker Compose, Prisma schema and migrations, seed data, “Viewing as” lab users (no accounts or passwords).</p></li>
     <li><h3>Core app and subscriptions <span class="pill s">done</span></h3><p>Upload, feed, profile, likes, comments, follows, DMs, subscriptions with the mock provider, locked posts.</p></li>
     <li><h3>Admin panel and access layer <span class="pill s">done</span></h3><p>The <code>/admin</code> pages, <code>requireAdmin</code>, audit log, and <code>lib/access.ts</code>.</p></li>
     <li><h3>IDOR flaws and write-ups <span class="pill s">done</span></h3><p><code>LAB_MODE=vuln</code> opens all six; <code>npm run lab:check</code> proves each one; a write-up per flaw.</p></li>

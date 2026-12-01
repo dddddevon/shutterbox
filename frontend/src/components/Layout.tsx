@@ -1,8 +1,9 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { useAuth } from "../auth";
 import { Avatar } from "./ui";
+import ViewingAs from "./ViewingAs";
 
 function LabBadge() {
   const q = useQuery({ queryKey: ["health"], queryFn: () => api<{ lab: string }>("/health"), staleTime: 30_000 });
@@ -11,7 +12,7 @@ function LabBadge() {
   return (
     <span
       title={vuln ? "Security lab: the planted IDOR flaws are switched on" : "Security lab: all access checks are on"}
-      className={`rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${vuln ? "bg-orange-100 text-orange-800" : "bg-emerald-100 text-emerald-800"}`}
+      className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${vuln ? "bg-orange-100 text-orange-800" : "bg-emerald-100 text-emerald-800"}`}
     >
       LAB · {vuln ? "VULNERABLE" : "SECURE"}
     </span>
@@ -22,8 +23,7 @@ const link = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-neutral-100 text-ink" : "text-neutral-600 hover:bg-neutral-100"}`;
 
 export default function Layout() {
-  const { me, logout } = useAuth();
-  const nav = useNavigate();
+  const { me } = useAuth();
   const items = [
     { to: "/", label: "Home", icon: "⌂" },
     { to: "/explore", label: "Explore", icon: "◎" },
@@ -54,24 +54,17 @@ export default function Layout() {
         )}
         <div className="mt-auto grid gap-3 px-3">
           <LabBadge />
-          {me && (
-            <button
-              className="text-left text-sm text-neutral-500 hover:text-ink"
-              onClick={async () => {
-                await logout();
-                nav("/login");
-              }}
-            >
-              Log out {me.username}
-            </button>
-          )}
+          <ViewingAs />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-4 py-3 backdrop-blur md:hidden">
           <span className="font-display text-xl font-bold">Shutterbox</span>
-          <LabBadge />
+          <div className="flex items-center gap-2">
+            <ViewingAs compact />
+            <LabBadge />
+          </div>
         </header>
         <main className="flex-1 px-4 py-6 pb-24 md:px-8 md:pb-6">
           <Outlet />

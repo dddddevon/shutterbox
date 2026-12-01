@@ -1,4 +1,4 @@
-// Logs in as "eve" (a normal user with no subscriptions) and tries every planted flaw.
+// Acts as "eve" (a normal user with no subscriptions) and tries every planted flaw.
 // Prints OPEN when the attack works and CLOSED when the API refuses it.
 // It changes data (deletes a post, promotes eve), so reset afterwards: npm run db:seed
 const API = process.env.API_URL ?? "http://localhost:4000";
@@ -22,9 +22,9 @@ async function call(method: string, path: string, body?: unknown) {
 const results: [string, boolean, string][] = [];
 const check = (id: string, open: boolean, detail: string) => results.push([id, open, detail]);
 
-const login = await call("POST", "/auth/login", { username: "eve", password: "password123" });
-if (login.status !== 200) throw new Error("Login as eve failed. Did you seed the database?");
-const eveId = login.json.id as number;
+const asEve = await call("POST", "/auth/switch", { username: "eve" });
+if (asEve.status !== 200) throw new Error("Couldn't act as eve. Did you seed the database?");
+const eveId = asEve.json.id as number;
 
 // IDOR-1: a subscriber-only post from mia (eve isn't subscribed).
 const mia = (await call("GET", "/users/mia")).json;

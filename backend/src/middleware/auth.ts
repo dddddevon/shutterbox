@@ -27,30 +27,37 @@ export const cookieOptions = {
   maxAge: 7 * 24 * 3600 * 1000,
 };
 
-/** Reads the session cookie if present. Never rejects; use requireAuth for that. */
+// Who you are when you haven't picked anyone in "Viewing as": the attacker account.
+const DEFAULT_USER = process.env.DEFAULT_LAB_USER ?? "eve";
+const userFields = { id: true, role: true, username: true, bannedAt: true } as const;
+
+/**
+ * Works out which lab user this request acts as: the one chosen with /api/auth/switch
+ * (signed cookie), otherwise the default user. There are no passwords in this lab.
+ */
 export async function loadUser(req: Request, _res: Response, next: NextFunction) {
+  let user = null;
   const token = req.cookies?.[COOKIE];
-  if (!token) return next();
-  try {
-    const payload = jwt.verify(token, SECRET) as { sub: string };
-    const user = await db.user.findUnique({
-      where: { id: Number(payload.sub) },
-      select: { id: true, role: true, username: true, bannedAt: true },
-    });
-    if (user && !user.bannedAt) req.me = { id: user.id, role: user.role, username: user.username };
-  } catch {
-    /* invalid or expired token: treat as logged out */
+  if (token) {
+    try {
+      const payload = jwt.verify(token, SECRET) as { sub: string };
+      user = await db.user.findUnique({ where: { id: Number(payload.sub) }, select: userFields });
+    } catch {
+      /* invalid or expired cookie: fall back to the default user */
+    }
   }
+  if (!user) user = await db.user.findUnique({ where: { username: DEFAULT_USER }, select: userFields });
+  if (user && !user.bannedAt) req.me = { id: user.id, role: user.role, username: user.username };
   next();
 }
 
 export function requireAuth(req: Request, _res: Response, next: NextFunction) {
-  if (!req.me) throw new HttpError(401, "Log in to continue");
+  if (!req.me) throw new HttpError(401, "No active lab user. Pick one in \"Viewing as\", or reset the lab data");
   next();
 }
 
 /** Narrow req.me after requireAuth has run. */
 export function me(req: Request): Me {
-  if (!req.me) throw new HttpError(401, "Log in to continue");
+  if (!req.me) throw new HttpError(401, "No active lab user");
   return req.me;
 }

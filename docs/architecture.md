@@ -10,7 +10,7 @@ flowchart LR
     C["MockPay checkout page"]
   end
   subgraph API["Express API (:4000)"]
-    MW["loadUser (JWT cookie) → requireAuth / requireAdmin → rateLimit"]
+    MW["loadUser (Viewing as cookie, eve by default) → requireAuth / requireAdmin"]
     R["routes: auth, users, posts, follows, conversations, subscriptions, invoices, billing, admin"]
     ACL{{"lib/access.ts checks (skipped per flaw when LAB_MODE=vuln)"}}
     PAY["services/billing.ts (mock provider, signed webhook)"]
@@ -23,6 +23,10 @@ flowchart LR
 Locally, Vite serves the pages and forwards `/api` to Express. On Vercel, the CDN serves the pages
 and `/api/*` runs the same Express app as a serverless function (see [deployment.md](deployment.md)).
 
+There are no accounts to create and no passwords. Every request acts as one of the seeded lab users:
+eve by default, or whoever was picked in the "Viewing as" menu (`POST /api/auth/switch`, remembered
+in a signed cookie). That cookie is the identity the IDOR checks compare against.
+
 The browser never talks to the database. Every access rule is enforced in the API, in
 `backend/src/lib/access.ts` and the route files. Hiding something in the UI is never the protection.
 
@@ -30,7 +34,7 @@ The browser never talks to the database. Every access rule is enforced in the AP
 
 | Table | Key fields | Notes |
 |---|---|---|
-| User | id, username, email, passwordHash, role (user/creator/admin), isPrivate, subscriptionPriceCents, bannedAt | A price makes the user a creator |
+| User | id, username, email, role (user/creator/admin), isPrivate, subscriptionPriceCents, bannedAt | A price makes the user a creator |
 | Post | id, authorId, imageData, imageMime, caption, visibility (public/followers/subscribers) | Photos are stored in the database, so serverless hosts work |
 | Comment, Like | postId, authorId/userId | |
 | Follow | followerId, followingId | Composite key |

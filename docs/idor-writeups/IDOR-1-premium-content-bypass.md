@@ -8,14 +8,14 @@
 | Impact | Anyone gets every subscriber-only post for free, which defeats the subscription business model |
 
 ## How to find it
-1. Log in as `eve` (no subscriptions) and open mia's profile. Two tiles say **🔒 Subscribers**.
+1. As `eve` (the default user, no subscriptions), open mia's profile. Two tiles say **🔒 Subscribers**.
 2. Open a public post of mia's and note the URL: `/p/2`. Post IDs are sequential integers.
 3. Change the number to a neighbouring ID such as `/p/3` or `/p/4`.
 
 ## Proof
 ```http
 GET /api/posts/3 HTTP/1.1
-Cookie: sb_session=<eve's token>
+Cookie: sb_session=<eve's sb_session cookie, or none: eve is the default>
 
 HTTP/1.1 200 OK
 {"id":3,"visibility":"subscribers","locked":false,

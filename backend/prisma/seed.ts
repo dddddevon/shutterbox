@@ -11,7 +11,7 @@ async function main() {
     return;
   }
   const r = await resetAndSeed();
-  console.log(`Seeded ${r.users} users and ${r.posts} posts. Password for every account: password123`);
+  console.log(`Seeded ${r.users} users and ${r.posts} posts.`);
 }
 
 main().finally(() => db.$disconnect());

@@ -1,6 +1,5 @@
-// Seed data for the lab. Every account's password is "password123".
+// Seed data for the lab. There are no passwords: visitors act as these users (eve by default).
 // The data is fake and chosen so each IDOR flaw has something worth stealing.
-import bcrypt from "bcryptjs";
 import { db } from "./db.js";
 
 /** Draw a simple landscape-style SVG so the seed needs no binary assets. */
@@ -27,9 +26,8 @@ function seedImage(n: number, label: string) {
 }
 
 export async function seed() {
-  const passwordHash = await bcrypt.hash("password123", 10);
   const mk = (data: { username: string; email: string; displayName: string; bio?: string; role?: "user" | "creator" | "admin"; subscriptionPriceCents?: number; isPrivate?: boolean }) =>
-    db.user.create({ data: { passwordHash, ...data } });
+    db.user.create({ data });
 
   const admin = await mk({ username: "admin", email: "admin@shutterbox.test", displayName: "Shutterbox Admin", role: "admin", bio: "Keeps the lights on." });
   const mia = await mk({ username: "mia", email: "mia@shutterbox.test", displayName: "Mia Hart", role: "creator", subscriptionPriceCents: 499, bio: "Landscape photographer. Subscribers get full-res edits and behind-the-scenes." });

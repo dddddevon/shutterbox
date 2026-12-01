@@ -8,7 +8,7 @@
 | Impact | Any logged-in user can delete anyone's posts |
 
 ## How to find it
-1. Log in as `eve`, upload a post, then delete it while a proxy is running. The request is `DELETE /api/posts/<your id>`.
+1. As `eve` (the default user), upload a post, then delete it while a proxy is running. The request is `DELETE /api/posts/<your id>`.
 2. Replay it with the ID of someone else's post, for example sam's post `8`.
 
 The Delete button only appears for the author and admins. That is a UI convenience, not access control.
@@ -16,7 +16,7 @@ The Delete button only appears for the author and admins. That is a UI convenien
 ## Proof
 ```http
 DELETE /api/posts/8 HTTP/1.1
-Cookie: sb_session=<eve's token>
+Cookie: sb_session=<eve's sb_session cookie, or none: eve is the default>
 
 HTTP/1.1 204 No Content
 ```

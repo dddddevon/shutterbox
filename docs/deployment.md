@@ -7,7 +7,7 @@ PostgreSQL database.
 ## Why a frontend-only deploy shows "Request failed (404)"
 
 If the host serves only the built React pages, the pages load but every call to `/api/...` has
-nothing behind it, so sign-up and login fail with a 404. This repository includes the files that
+nothing behind it, so every page that loads data fails with a 404. This repository includes the files that
 tell Vercel to run the API as well, and the database has to be connected separately.
 
 ## How it works on Vercel
@@ -62,13 +62,13 @@ All of this is in the Vercel website.
 
    | Name | Value |
    |---|---|
-   | `JWT_SECRET` | a long random string (signs login cookies) |
+   | `JWT_SECRET` | a long random string (signs the "Viewing as" cookie) |
    | `WEBHOOK_SECRET` | another long random string (signs payment events) |
    | `LAB_MODE` | `vuln` (flaws on) or `secure` (all checks on) |
 
 4. **Redeploy.** **Deployments** → the latest one → **⋯ → Redeploy**. The build log should show
    `All migrations have been successfully applied` and `Seeded 6 users and 11 posts`.
-5. **Open the site.** Log in as `eve` / `password123` or create an account.
+5. **Open the site.** It opens straight into the feed as `eve`. Use **Viewing as** to switch users.
 
 Everything else on the Vercel project page (Fluid Compute, Deployment Protection, Function Region,
 analytics) can stay at its default.
@@ -78,7 +78,7 @@ analytics) can stay at its default.
 A deployed lab is reachable by anyone who has the link, and the flaws are real. The data is fake,
 so the main risks are strangers changing it or uploading their own pictures. To keep it tidy:
 
-- Never register with a real email address or a password you use elsewhere.
+- Don't type real personal details into profiles, messages or the mock checkout.
 - Set `LAB_MODE=secure` (and redeploy) when you aren't demonstrating the flaws.
 - Reset the data after demos, and delete the deployment when the project is over.
 
@@ -90,7 +90,7 @@ API_URL=https://your-app.vercel.app npm run lab:check
 
 ## Resetting the data
 
-Log in as `admin` → **Admin panel → Lab controls → Reset**. This also undoes what `lab:check` changes.
+Switch **Viewing as** to `admin` → **Admin panel → Lab controls → Reset**. This also undoes what `lab:check` changes.
 
 ## Other hosts
 

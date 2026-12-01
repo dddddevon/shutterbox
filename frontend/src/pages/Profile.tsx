@@ -30,7 +30,6 @@ export default function ProfilePage() {
   if (q.isLoading) return <Spinner />;
   if (q.error || !q.data) return <ErrorNote error={q.error ?? "Not found"} />;
   const p = q.data;
-  const needLogin = () => nav("/login", { state: { from: `/u/${p.username}` } });
 
   return (
     <div className="mx-auto grid max-w-4xl gap-8">
@@ -43,10 +42,10 @@ export default function ProfilePage() {
               <Link to="/settings" className="btn-ghost">Edit profile</Link>
             ) : (
               <>
-                <button className={p.followedByMe ? "btn-ghost" : "btn-primary"} disabled={follow.isPending} onClick={() => (me ? follow.mutate(p) : needLogin())}>
+                <button className={p.followedByMe ? "btn-ghost" : "btn-primary"} disabled={follow.isPending} onClick={() => follow.mutate(p)}>
                   {p.followedByMe ? "Following" : "Follow"}
                 </button>
-                <button className="btn-ghost" onClick={() => (me ? message.mutate(p) : needLogin())}>Message</button>
+                <button className="btn-ghost" onClick={() => message.mutate(p)}>Message</button>
               </>
             )}
           </div>
@@ -72,7 +71,7 @@ export default function ProfilePage() {
           {p.subscribedByMe ? (
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">Subscribed</span>
           ) : (
-            <button className="btn-primary" disabled={subscribe.isPending} onClick={() => (me ? subscribe.mutate(p) : needLogin())}>
+            <button className="btn-primary" disabled={subscribe.isPending} onClick={() => subscribe.mutate(p)}>
               Subscribe for {money(p.subscriptionPriceCents)}
             </button>
           )}

@@ -8,14 +8,14 @@
 | Impact | Any user becomes an admin and gets the whole admin panel: user list with emails, bans, subscription cancellations, lab reset |
 
 ## How to find it
-1. Log in as `admin` and change a user's role in **Admin → Users** with a proxy running. The request is `PATCH /api/admin/users/<id>` with `{"role":"creator"}`.
-2. Log in as `eve`. The Admin link is hidden and `/admin` says "Admins only", because every other admin endpoint is protected.
+1. Switch **Viewing as** to `admin` and change a user's role in **Admin → Users** with a proxy running. The request is `PATCH /api/admin/users/<id>` with `{"role":"creator"}`.
+2. Switch back to `eve`. The Admin link is hidden and `/admin` says "Admins only", because every other admin endpoint is protected.
 3. Replay the captured request with eve's cookie and her own ID, `6`.
 
 ## Proof
 ```http
 PATCH /api/admin/users/6 HTTP/1.1
-Cookie: sb_session=<eve's token>
+Cookie: sb_session=<eve's sb_session cookie, or none: eve is the default>
 Content-Type: application/json
 
 {"role":"admin"}
