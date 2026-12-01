@@ -41,7 +41,7 @@ users.get("/:username", async (req, res) => {
   const subscribedByMe = viewer ? await hasActiveSubscription(viewer.id, user.id) : false;
   const posts = await db.post.findMany({
     where: { authorId: user.id },
-    include: postInclude,
+    select: postInclude,
     orderBy: { createdAt: "desc" },
   });
   const { bannedAt: _b, ...profile } = user;

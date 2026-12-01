@@ -5,8 +5,8 @@
 import crypto from "node:crypto";
 
 const SECRET = process.env.WEBHOOK_SECRET ?? "dev-webhook-secret";
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
-const WEB_URL = process.env.WEB_URL ?? "http://localhost:5173";
+// Empty WEB_URL gives a relative checkout link, which is what a single deployed site needs.
+const WEB_URL = process.env.WEB_URL ?? "";
 
 export const TEST_CARDS = {
   "4242424242424242": "succeeds",
@@ -38,13 +38,16 @@ export type CheckoutCompleted = {
   billingAddress: string;
 };
 
-/** What the provider does after a successful card payment: POST a signed event to our webhook. */
-export async function sendWebhook(event: CheckoutCompleted) {
+/**
+ * What the provider does after a successful card payment: send a signed event to our webhook.
+ * A real provider POSTs it to /api/billing/webhook over the internet. The mock provider lives
+ * inside the API, so it hands the exact same signed body to the same handler directly. That
+ * works on serverless hosts too, where a function can't reliably call its own URL.
+ */
+export async function sendWebhook(
+  event: CheckoutCompleted,
+  handler: (rawBody: string, signature: string) => Promise<unknown>,
+) {
   const body = JSON.stringify(event);
-  const res = await fetch(`${API_URL}/api/billing/webhook`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-signature": sign(body) },
-    body,
-  });
-  if (!res.ok) throw new Error(`Webhook failed with ${res.status}`);
+  await handler(body, sign(body));
 }

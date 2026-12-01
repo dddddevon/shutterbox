@@ -42,7 +42,7 @@ export default function NewPost() {
     <form onSubmit={submit} className="mx-auto grid max-w-xl gap-5">
       <h1 className="font-display text-2xl font-bold">New post</h1>
       <label htmlFor="new-image" className="card grid aspect-square cursor-pointer place-items-center overflow-hidden border-dashed text-center text-sm text-neutral-500 hover:bg-neutral-50">
-        {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <span>Click to choose a photo<br />JPEG, PNG, WebP or GIF, up to 8 MB</span>}
+        {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <span>Click to choose a photo<br />JPEG, PNG, WebP or GIF, up to 4 MB</span>}
       </label>
       <input
         id="new-image"

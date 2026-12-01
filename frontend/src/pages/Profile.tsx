@@ -20,7 +20,7 @@ export default function ProfilePage() {
   const subscribe = useMutation({
     mutationFn: (p: Profile) => api<{ checkoutUrl: string }>("/subscriptions", { method: "POST", json: { creatorId: p.id } }),
     // Hand off to the payment provider's hosted checkout page.
-    onSuccess: (r) => nav(new URL(r.checkoutUrl).pathname),
+    onSuccess: (r) => nav(new URL(r.checkoutUrl, window.location.origin).pathname),
   });
   const message = useMutation({
     mutationFn: (p: Profile) => api<{ id: number }>("/conversations", { method: "POST", json: { username: p.username } }),

@@ -10,7 +10,7 @@ export const publicUser = {
   subscriptionPriceCents: true,
 } as const;
 
-type PostWithAuthor = Post & {
+type PostWithAuthor = Omit<Post, "imageData" | "imageMime"> & {
   author: Pick<User, "id" | "username" | "displayName" | "role" | "subscriptionPriceCents" | "isPrivate">;
   _count?: { likes: number; comments: number };
 };
@@ -41,7 +41,13 @@ export async function toPostDto(post: PostWithAuthor, me: Me | undefined, forceU
   };
 }
 
+/** Everything a post card needs, without the image bytes (those come from /posts/:id/image). */
 export const postInclude = {
+  id: true,
+  authorId: true,
+  caption: true,
+  visibility: true,
+  createdAt: true,
   author: { select: { ...publicUser, isPrivate: true } },
   _count: { select: { likes: true, comments: true } },
 } as const;

@@ -3,6 +3,8 @@
 
 generator client {
   provider = "prisma-client-js"
+  // native = your machine; rhel = Vercel's serverless runtime; debian = the Docker image
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {
@@ -59,7 +61,10 @@ model Post {
   id         Int        @id @default(autoincrement())
   authorId   Int
   author     User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  imagePath  String
+  // Photos live in the database, not on disk: serverless hosts (Vercel) and free tiers
+  // have no lasting disk, and one place for all data keeps the lab easy to reset.
+  imageData  Bytes
+  imageMime  String
   caption    String     @default("")
   visibility Visibility @default(public)
   createdAt  DateTime   @default(now())

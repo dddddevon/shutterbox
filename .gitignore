@@ -2,3 +2,5 @@ node_modules
 dist
 .env
 backend/uploads
+.DS_Store
+.vercel

@@ -10,17 +10,18 @@ flowchart LR
     C["MockPay checkout page"]
   end
   subgraph API["Express API (:4000)"]
-    MW["loadUser (JWT cookie) → requireAuth / requireAdmin → rateLimit"]
+    MW["labGate (lab password) → loadUser (JWT cookie) → requireAuth / requireAdmin → rateLimit"]
     R["routes: auth, users, posts, follows, conversations, subscriptions, invoices, billing, admin"]
     ACL{{"lib/access.ts checks (skipped per flaw when LAB_MODE=vuln)"}}
-    PAY["services/billing.ts (mock provider)"]
+    PAY["services/billing.ts (mock provider, signed webhook)"]
   end
-  PG[("PostgreSQL via Prisma")]
-  FS[("uploads/ images")]
-  U & A & C -->|"/api/* via Vite proxy"| MW --> R --> ACL --> PG
-  R --> FS
+  PG[("PostgreSQL via Prisma<br/>(data and photos)")]
+  U & A & C -->|"/api/*"| MW --> R --> ACL --> PG
   R --> PAY -->|"signed webhook"| R
 ```
+
+Locally, Vite serves the pages and forwards `/api` to Express. On Vercel, the CDN serves the pages
+and `/api/*` runs the same Express app as a serverless function (see [deployment.md](deployment.md)).
 
 The browser never talks to the database. Every access rule is enforced in the API, in
 `backend/src/lib/access.ts` and the route files. Hiding something in the UI is never the protection.
@@ -30,7 +31,7 @@ The browser never talks to the database. Every access rule is enforced in the AP
 | Table | Key fields | Notes |
 |---|---|---|
 | User | id, username, email, passwordHash, role (user/creator/admin), isPrivate, subscriptionPriceCents, bannedAt | A price makes the user a creator |
-| Post | id, authorId, imagePath, caption, visibility (public/followers/subscribers) | |
+| Post | id, authorId, imageData, imageMime, caption, visibility (public/followers/subscribers) | Photos are stored in the database, so serverless hosts work |
 | Comment, Like | postId, authorId/userId | |
 | Follow | followerId, followingId | Composite key |
 | Subscription | id, subscriberId, creatorId, status, priceCents, providerRef, currentPeriodEnd | `providerRef` is the checkout session id |
@@ -72,7 +73,7 @@ sequenceDiagram
   API->>DB: subscription (pending, providerRef = session id)
   API-->>B: {checkoutUrl}
   B->>P: /checkout/:sessionId, pay with test card
-  P->>API: POST /api/billing/webhook (HMAC x-signature)
+  P->>API: signed checkout.completed event (HMAC)
   API->>API: verify signature
   API->>DB: subscription active, invoice created
   B->>API: GET /api/posts/3 → 200 unlocked

@@ -110,25 +110,28 @@ billing.post("/checkout/:sessionId/pay", requireAuth, async (req: Request, res) 
   const outcome = TEST_CARDS[body.cardNumber as keyof typeof TEST_CARDS];
   if (!outcome) throw new HttpError(400, "Use a test card: 4242 4242 4242 4242 succeeds, 4000 0000 0000 0002 is declined");
   if (outcome === "declined") throw new HttpError(402, "Your card was declined");
-  await sendWebhook({
-    type: "checkout.completed",
-    sessionId: sub.providerRef,
-    amountCents: sub.priceCents,
-    last4: body.cardNumber.slice(-4),
-    billingName: body.billingName,
-    billingAddress: body.billingAddress,
-  });
+  await sendWebhook(
+    {
+      type: "checkout.completed",
+      sessionId: sub.providerRef,
+      amountCents: sub.priceCents,
+      last4: body.cardNumber.slice(-4),
+      billingName: body.billingName,
+      billingAddress: body.billingAddress,
+    },
+    handleWebhook,
+  );
   res.json({ ok: true, creatorUsername: sub.creator.username });
 });
 
 /** Provider → API. Trusted only if the HMAC signature matches. */
-billing.post("/webhook", async (req: Request & { rawBody?: string }, res) => {
-  if (!verifySignature(req.rawBody ?? "", req.header("x-signature"))) throw new HttpError(400, "Bad signature");
-  const event = req.body as CheckoutCompleted;
-  if (event.type !== "checkout.completed") return res.json({ ignored: true });
+async function handleWebhook(rawBody: string, signature: string | undefined) {
+  if (!verifySignature(rawBody, signature)) throw new HttpError(400, "Bad signature");
+  const event = JSON.parse(rawBody) as CheckoutCompleted;
+  if (event.type !== "checkout.completed") return { ignored: true };
   const sub = await db.subscription.findUnique({ where: { providerRef: event.sessionId } });
   if (!sub) throw notFound("Unknown session");
-  if (sub.status === "active") return res.json({ ok: true, duplicate: true });
+  if (sub.status === "active") return { ok: true, duplicate: true };
   const periodEnd = new Date(Date.now() + 30 * 24 * 3600 * 1000);
   await db.$transaction([
     db.subscription.update({ where: { id: sub.id }, data: { status: "active", currentPeriodEnd: periodEnd } }),
@@ -142,5 +145,9 @@ billing.post("/webhook", async (req: Request & { rawBody?: string }, res) => {
       },
     }),
   ]);
-  res.json({ ok: true });
+  return { ok: true };
+}
+
+billing.post("/webhook", async (req: Request & { rawBody?: string }, res) => {
+  res.json(await handleWebhook(req.rawBody ?? "", req.header("x-signature")));
 });

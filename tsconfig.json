@@ -1,0 +1,14 @@
+{
+  // Used by Vercel when it compiles api/index.ts (and the backend files it imports).
+  // The project is ESM ("type": "module"), so the output must be ESM too.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true
+  },
+  "include": ["api"]
+}

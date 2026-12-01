@@ -38,6 +38,13 @@ npm install
 npm run dev                       # app on http://localhost:5173
 ```
 
+## Deploy it as a website
+
+**Vercel:** the API runs as a serverless function (`api/index.ts`) next to the React pages, with a
+Neon Postgres database connected from Vercel's Storage tab. **Render or any Docker host:** use
+`render.yaml` or the root `Dockerfile`. Keep `LAB_GATE_PASSWORD` set so only you can reach the
+vulnerable lab. Step-by-step instructions and how it works: [docs/deployment.md](docs/deployment.md).
+
 ## Lab accounts
 
 Every password is `password123`.
@@ -83,14 +90,20 @@ See [docs/architecture.md](docs/architecture.md) for the diagrams (system, data 
 
 ```
 shutterbox/
-├─ docker-compose.yml        postgres + api + web
+├─ docker-compose.yml        local: postgres + api + web
+├─ vercel.json               Vercel: build steps and /api routing
+├─ api/index.ts              Vercel: serverless function wrapping the Express app
+├─ scripts/vercel-build.sh   Vercel: migrate, seed once, build the pages
+├─ Dockerfile                Docker hosts: one image, API serves the built React app
+├─ render.yaml               one-click Render setup (web service + database)
 ├─ backend/                  Express + TypeScript + Prisma
 │  ├─ prisma/schema.prisma   all tables
 │  ├─ prisma/seed.ts         lab data
 │  ├─ scripts/check-flaws.ts automated exploit check
 │  └─ src/
-│     ├─ server.ts           app setup and error handling
-│     ├─ middleware/         auth (JWT cookie), requireAdmin, rateLimit
+│     ├─ app.ts              the Express app (routes, middleware, errors)
+│     ├─ server.ts           runs app.ts as a normal server
+│     ├─ middleware/         auth (JWT cookie), requireAdmin, rateLimit, labGate
 │     ├─ lib/access.ts       every ownership / visibility rule
 │     ├─ lib/lab.ts          LAB_MODE switch and flaw list
 │     ├─ routes/             auth, users, posts, follows, messages, subscriptions, admin
@@ -102,6 +115,6 @@ shutterbox/
 │     └─ components/         Layout, PostCard, shared UI
 └─ docs/
    ├─ architecture.md
+   ├─ deployment.md
    └─ idor-writeups/         one file per flaw: find, exploit, fix, verify
 ```
-# shutterbox

@@ -1,11 +1,9 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
-import fs from "node:fs/promises";
 import { z } from "zod";
 import { db } from "../lib/db.js";
 import { HttpError, intParam, notFound } from "../lib/http.js";
 import { isVulnerable, labStatus } from "../lib/lab.js";
 import { publicUser } from "../lib/dto.js";
-import { uploadPath } from "../lib/uploads.js";
 import { resetAndSeed } from "../lib/seedData.js";
 import { me, requireAuth } from "../middleware/auth.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
@@ -83,7 +81,7 @@ admin.get("/reports", async (_req, res) => {
     where: { resolvedAt: null },
     include: {
       reporter: { select: publicUser },
-      post: { include: { author: { select: publicUser } } },
+      post: { select: { id: true, caption: true, author: { select: publicUser } } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -99,10 +97,9 @@ admin.post("/reports/:id/dismiss", async (req, res) => {
 
 admin.delete("/posts/:id", async (req, res) => {
   const id = intParam(req);
-  const post = await db.post.findUnique({ where: { id } });
+  const post = await db.post.findUnique({ where: { id }, select: { id: true } });
   if (!post) throw notFound("Post not found");
   await db.post.delete({ where: { id } });
-  await fs.unlink(uploadPath(post.imagePath)).catch(() => {});
   await audit(req, "remove post", `post:${id}`);
   res.status(204).end();
 });

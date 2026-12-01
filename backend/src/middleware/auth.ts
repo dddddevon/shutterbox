@@ -23,7 +23,7 @@ export function signSession(userId: number) {
 export const cookieOptions = {
   httpOnly: true,
   sameSite: "lax" as const,
-  secure: false, // localhost lab; set true behind HTTPS
+  secure: process.env.NODE_ENV === "production", // HTTPS-only cookie when deployed
   maxAge: 7 * 24 * 3600 * 1000,
 };
 

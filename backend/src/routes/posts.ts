@@ -1,12 +1,11 @@
 import { Router } from "express";
-import fs from "node:fs/promises";
 import { z } from "zod";
 import { db } from "../lib/db.js";
 import { HttpError, forbidden, intParam, notFound } from "../lib/http.js";
 import { canView, isAdmin, isOwner } from "../lib/access.js";
 import { isVulnerable } from "../lib/lab.js";
 import { postInclude, publicUser, toPostDto } from "../lib/dto.js";
-import { upload, uploadPath } from "../lib/uploads.js";
+import { upload } from "../lib/uploads.js";
 import { me, requireAuth } from "../middleware/auth.js";
 
 export const posts = Router();
@@ -21,7 +20,7 @@ posts.get("/feed", requireAuth, async (req, res) => {
   const before = req.query.before ? Number(req.query.before) : undefined;
   const list = await db.post.findMany({
     where: { authorId: { in: ids }, author: { bannedAt: null }, ...(before ? { id: { lt: before } } : {}) },
-    include: postInclude,
+    select: postInclude,
     orderBy: { id: "desc" },
     take: PAGE,
   });
@@ -32,7 +31,7 @@ posts.get("/feed", requireAuth, async (req, res) => {
 posts.get("/explore", async (req, res) => {
   const list = await db.post.findMany({
     where: { visibility: { in: ["public", "subscribers"] }, author: { isPrivate: false, bannedAt: null } },
-    include: postInclude,
+    select: postInclude,
     orderBy: { id: "desc" },
     take: 60,
   });
@@ -49,19 +48,18 @@ posts.post("/posts", requireAuth, upload.single("image"), async (req, res) => {
   if (!req.file) throw new HttpError(400, "Choose an image to upload");
   const body = createBody.parse(req.body);
   if (body.visibility === "subscribers" && current.role === "user") {
-    await fs.unlink(req.file.path).catch(() => {});
     throw new HttpError(400, "Set a subscription price in Settings before posting subscriber-only content");
   }
   const post = await db.post.create({
-    data: { authorId: current.id, imagePath: req.file.filename, ...body },
-    include: postInclude,
+    data: { authorId: current.id, imageData: req.file.buffer, imageMime: req.file.mimetype, ...body },
+    select: postInclude,
   });
   res.status(201).json(await toPostDto(post, current));
 });
 
 // IDOR-1: in vuln mode the post is returned unlocked no matter who asks.
 posts.get("/posts/:id", async (req, res) => {
-  const post = await db.post.findUnique({ where: { id: intParam(req) }, include: postInclude });
+  const post = await db.post.findUnique({ where: { id: intParam(req) }, select: postInclude });
   if (!post) throw notFound("Post not found");
   const dto = await toPostDto(post, req.me, isVulnerable("IDOR-1"));
   if (dto.locked) {
@@ -79,24 +77,28 @@ posts.get("/posts/:id/image", async (req, res) => {
   if (!post) throw notFound("Post not found");
   if (!isVulnerable("IDOR-1") && !(await canView(req.me, post))) throw forbidden("Locked");
   res.set("Cache-Control", "private, no-store");
-  res.sendFile(uploadPath(post.imagePath));
+  res.set("Content-Type", post.imageMime);
+  res.set("X-Content-Type-Options", "nosniff");
+  res.send(Buffer.from(post.imageData));
 });
 
 // IDOR-3: in vuln mode any logged-in user can delete any post.
 posts.delete("/posts/:id", requireAuth, async (req, res) => {
   const current = me(req);
-  const post = await db.post.findUnique({ where: { id: intParam(req) } });
+  const post = await db.post.findUnique({ where: { id: intParam(req) }, select: { id: true, authorId: true } });
   if (!post) throw notFound("Post not found");
   if (!isVulnerable("IDOR-3") && !isOwner(current, post.authorId) && !isAdmin(current)) {
     throw forbidden("You can only delete your own posts");
   }
   await db.post.delete({ where: { id: post.id } });
-  await fs.unlink(uploadPath(post.imagePath)).catch(() => {});
   res.status(204).end();
 });
 
 async function viewablePost(req: Parameters<typeof intParam>[0]) {
-  const post = await db.post.findUnique({ where: { id: intParam(req) }, include: { author: { select: { isPrivate: true } } } });
+  const post = await db.post.findUnique({
+    where: { id: intParam(req) },
+    select: { id: true, authorId: true, visibility: true, author: { select: { isPrivate: true } } },
+  });
   if (!post) throw notFound("Post not found");
   if (!(await canView(req.me, post))) throw forbidden("You can't interact with this post");
   return post;

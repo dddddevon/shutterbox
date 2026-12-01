@@ -1,0 +1,10 @@
+{
+  "name": "shutterbox",
+  "private": true,
+  "type": "module",
+  "description": "Root package for Vercel: the API function lives in api/, the app code in backend/ and frontend/.",
+  "scripts": {
+    "vercel-install": "npm ci --prefix backend && npm ci --prefix frontend",
+    "vercel-build": "sh scripts/vercel-build.sh"
+  }
+}

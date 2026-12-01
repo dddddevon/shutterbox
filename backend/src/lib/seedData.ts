@@ -1,9 +1,7 @@
 // Seed data for the lab. Every account's password is "password123".
 // The data is fake and chosen so each IDOR flaw has something worth stealing.
-import fs from "node:fs";
 import bcrypt from "bcryptjs";
 import { db } from "./db.js";
-import { UPLOAD_DIR, uploadPath } from "./uploads.js";
 
 /** Draw a simple landscape-style SVG so the seed needs no binary assets. */
 function scene(n: number, label: string) {
@@ -24,14 +22,11 @@ ${hills}
 </svg>`;
 }
 
-function writeImage(n: number, label: string) {
-  const name = `seed-${n}.svg`;
-  fs.writeFileSync(uploadPath(name), scene(n, label));
-  return name;
+function seedImage(n: number, label: string) {
+  return { imageData: Buffer.from(scene(n, label)), imageMime: "image/svg+xml" };
 }
 
 export async function seed() {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   const passwordHash = await bcrypt.hash("password123", 10);
   const mk = (data: { username: string; email: string; displayName: string; bio?: string; role?: "user" | "creator" | "admin"; subscriptionPriceCents?: number; isPrivate?: boolean }) =>
     db.user.create({ data: { passwordHash, ...data } });
@@ -46,7 +41,7 @@ export async function seed() {
   let n = 0;
   const post = (authorId: number, caption: string, visibility: "public" | "followers" | "subscribers" = "public") => {
     n += 1;
-    return db.post.create({ data: { authorId, caption, visibility, imagePath: writeImage(n, caption.slice(0, 32)) } });
+    return db.post.create({ data: { authorId, caption, visibility, ...seedImage(n, caption.slice(0, 32)) } });
   };
 
   const miaPublic = await post(mia.id, "Golden hour over the ridge");
@@ -130,6 +125,5 @@ export async function resetAndSeed() {
   await db.$executeRawUnsafe(
     `TRUNCATE "AuditLog","Report","Message","_ConversationToUser","Conversation","Invoice","Subscription","Follow","Like","Comment","Post","User" RESTART IDENTITY CASCADE`,
   );
-  for (const f of fs.readdirSync(UPLOAD_DIR)) if (f.startsWith("seed-")) fs.rmSync(uploadPath(f));
   return seed();
 }

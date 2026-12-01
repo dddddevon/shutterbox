@@ -1,0 +1,5 @@
+// Vercel serverless entry point. vercel.json sends every /api/* request here, and the
+// Express app handles it exactly as it does locally. The React pages are served by Vercel's CDN.
+import app from "../backend/src/app.js";
+
+export default app;
