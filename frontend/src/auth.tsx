@@ -15,6 +15,7 @@ export interface LabUser {
 interface AuthState {
   me: Me | null;
   loading: boolean;
+  error: unknown;
   users: LabUser[];
   switchTo: (username: string) => Promise<void>;
 }
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: AuthState = {
     me: q.data ?? null,
     loading: q.isLoading,
+    error: q.error,
     users: users.data ?? [],
     switchTo: async (username) => {
       await api("/auth/switch", { method: "POST", json: { username } });

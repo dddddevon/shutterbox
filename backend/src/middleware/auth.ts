@@ -36,6 +36,7 @@ const userFields = { id: true, role: true, username: true, bannedAt: true } as c
  * (signed cookie), otherwise the default user. There are no passwords in this lab.
  */
 export async function loadUser(req: Request, _res: Response, next: NextFunction) {
+  if (!process.env.DATABASE_URL) return next(); // no database yet: app.ts answers with a clear 503
   let user = null;
   const token = req.cookies?.[COOKIE];
   if (token) {

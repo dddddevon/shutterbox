@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useAuth } from "./auth";
 import Layout from "./components/Layout";
-import { Empty, Spinner } from "./components/ui";
+import { Empty, ErrorNote, Spinner } from "./components/ui";
 import ViewingAs from "./components/ViewingAs";
 import Feed from "./pages/Feed";
 import Explore from "./pages/Explore";
@@ -18,8 +18,16 @@ import Admin from "./pages/admin/Admin";
 // There's no log-in: the server always acts as a lab user (eve by default). This only covers
 // the rare case where that user was banned or deleted, for example through IDOR-6.
 function RequireAuth({ children }: { children: ReactNode }) {
-  const { me, loading } = useAuth();
+  const { me, loading, error } = useAuth();
   if (loading) return <Spinner />;
+  if (error) {
+    return (
+      <div className="mx-auto grid max-w-xl gap-3">
+        <h1 className="font-display text-xl font-bold">Shutterbox can't load</h1>
+        <ErrorNote error={error} />
+      </div>
+    );
+  }
   if (!me) {
     return (
       <Empty title="No active lab user">

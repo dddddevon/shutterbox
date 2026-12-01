@@ -10,7 +10,7 @@ import { labStatus } from "../lib/lab.js";
 
 export const api = Router();
 
-api.get("/health", (_req, res) => res.json({ ok: true, lab: labStatus().mode }));
+api.get("/health", (_req, res) => res.json({ ok: true, lab: labStatus().mode, database: Boolean(process.env.DATABASE_URL) }));
 api.use("/auth", auth);
 api.use("/users", users);
 api.use("/", posts); // /feed, /explore, /posts/*

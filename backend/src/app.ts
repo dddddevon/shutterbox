@@ -28,6 +28,14 @@ app.use(
   }),
 );
 app.use(cookieParser());
+
+// Without a database nothing works; say so clearly instead of failing with a generic 500.
+app.use("/api", (req, res, next) => {
+  if (process.env.DATABASE_URL || req.path === "/health") return next();
+  res.status(503).json({
+    error: "The database isn't connected. In Vercel: Storage (or Integrations) → Neon → connect it to this project, then redeploy.",
+  });
+});
 app.use(loadUser);
 app.use("/api", api);
 

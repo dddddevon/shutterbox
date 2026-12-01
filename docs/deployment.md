@@ -73,12 +73,14 @@ All of this is in the Vercel website.
 Everything else on the Vercel project page (Fluid Compute, Deployment Protection, Function Region,
 analytics) can stay at its default.
 
-## If a deployment fails instantly with "Error"
+## If a deployment fails or the old site still shows
 
-On Vercel's free Hobby plan, a push only deploys when its commit author is the Vercel account
-owner. Commits made by anyone else, including Claude Code committing under its own name, show
-**Error** with no build time and no log. Click **⋯ → Redeploy** on the newest deployment while signed
-in to Vercel to build it anyway, or push the change yourself.
+A failed deployment never replaces the live one, so the site keeps showing the last version that
+built. Open the failed deployment in Vercel and read its build log:
+
+- **`Missing script: "vercel-install"`**: Root Directory is set to `frontend`. Clear it (step 1).
+- **`DATABASE_URL is not set`** (a warning) or the site says **"The database isn't connected"**:
+  connect Neon (step 2) and redeploy.
 
 ## Keeping a public lab safe
 
