@@ -15,8 +15,6 @@ export async function api<T = any>(path: string, init: RequestInit & { json?: un
   });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
-  // The lab password gate answers every API call with 401 { gate: true } until unlocked.
-  if (res.status === 401 && body?.gate) window.dispatchEvent(new Event("sb:gate"));
   if (!res.ok) {
     // No JSON body means the request never reached the Shutterbox API (for example a host serving only the pages).
     const fallback = body === null && res.status === 404

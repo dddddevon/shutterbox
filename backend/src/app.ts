@@ -11,7 +11,6 @@ import { MulterError } from "multer";
 import { api } from "./routes/index.js";
 import { loadUser } from "./middleware/auth.js";
 import { HttpError } from "./lib/http.js";
-import { labGate } from "./middleware/labGate.js";
 
 export const app = express();
 
@@ -29,7 +28,6 @@ app.use(
   }),
 );
 app.use(cookieParser());
-app.use(labGate);
 app.use(loadUser);
 app.use("/api", api);
 

@@ -10,7 +10,7 @@ flowchart LR
     C["MockPay checkout page"]
   end
   subgraph API["Express API (:4000)"]
-    MW["labGate (lab password) → loadUser (JWT cookie) → requireAuth / requireAdmin → rateLimit"]
+    MW["loadUser (JWT cookie) → requireAuth / requireAdmin → rateLimit"]
     R["routes: auth, users, posts, follows, conversations, subscriptions, invoices, billing, admin"]
     ACL{{"lib/access.ts checks (skipped per flaw when LAB_MODE=vuln)"}}
     PAY["services/billing.ts (mock provider, signed webhook)"]

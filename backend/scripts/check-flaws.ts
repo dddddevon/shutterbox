@@ -3,16 +3,11 @@
 // It changes data (deletes a post, promotes eve), so reset afterwards: npm run db:seed
 const API = process.env.API_URL ?? "http://localhost:4000";
 
-// If the site is behind the lab password gate, pass the same LAB_GATE_PASSWORD here.
-const gate = process.env.LAB_GATE_PASSWORD
-  ? ({ authorization: "Basic " + Buffer.from(`${process.env.LAB_GATE_USER ?? "lab"}:${process.env.LAB_GATE_PASSWORD}`).toString("base64") } as Record<string, string>)
-  : ({} as Record<string, string>);
-
 let cookie = "";
 async function call(method: string, path: string, body?: unknown) {
   const res = await fetch(API + "/api" + path, {
     method,
-    headers: { "content-type": "application/json", cookie, ...gate },
+    headers: { "content-type": "application/json", cookie },
     body: body ? JSON.stringify(body) : undefined,
   });
   const set = res.headers.get("set-cookie");

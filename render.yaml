@@ -19,9 +19,6 @@ services:
         value: "1"
       - key: LAB_MODE
         value: vuln
-      # Site-wide password so only you can reach the vulnerable lab. Render asks you for it.
-      - key: LAB_GATE_PASSWORD
-        sync: false
 
 databases:
   - name: shutterbox-db

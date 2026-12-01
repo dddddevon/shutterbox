@@ -42,8 +42,8 @@ npm run dev                       # app on http://localhost:5173
 
 **Vercel:** the API runs as a serverless function (`api/index.ts`) next to the React pages, with a
 Neon Postgres database connected from Vercel's Storage tab. **Render or any Docker host:** use
-`render.yaml` or the root `Dockerfile`. Keep `LAB_GATE_PASSWORD` set so only you can reach the
-vulnerable lab. Step-by-step instructions and how it works: [docs/deployment.md](docs/deployment.md).
+`render.yaml` or the root `Dockerfile`. Anyone with the link can use a deployed lab, so keep only
+fake data in it. Step-by-step instructions and how it works: [docs/deployment.md](docs/deployment.md).
 
 ## Lab accounts
 

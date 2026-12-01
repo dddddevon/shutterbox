@@ -91,7 +91,7 @@ flowchart LR
     A["Admin pages<br/>/admin/*"]
   end
   subgraph API["Express API :4000"]
-    MW["Middleware<br/>lab password → auth (JWT cookie) → role check → rate limit"]
+    MW["Middleware<br/>auth (JWT cookie) → role check → rate limit"]
     R["Routes / controllers<br/>users · posts · comments · follows<br/>messages · subscriptions · admin"]
     ACL{{"Ownership / access checks<br/>(removed on purpose in VULN mode)"}}
     PAY["Billing service<br/>mock or Stripe test mode"]
@@ -116,7 +116,7 @@ flowchart LR
     <div class="layer" style="--c:var(--fe)"><span class="tag">frontend/</span><h3>React + Vite + Tailwind</h3>
       <ul><li>React Router for pages, incl. <code>/admin</code></li><li>TanStack Query for API calls and caching</li><li>No ad slots anywhere; feed is chronological from people you follow</li><li>Locked posts show a blurred preview and a Subscribe button</li></ul></div>
     <div class="layer" style="--c:var(--be)"><span class="tag">backend/</span><h3>Node + Express (TypeScript)</h3>
-      <ul><li>JWT in an httpOnly cookie, bcrypt passwords</li><li>Zod for request validation</li><li>Multer for uploads; photos are saved in the database so serverless hosts work</li><li><code>LAB_MODE=vuln|secure</code> toggles every IDOR check; <code>LAB_GATE_PASSWORD</code> locks the whole lab when online</li></ul></div>
+      <ul><li>JWT in an httpOnly cookie, bcrypt passwords</li><li>Zod for request validation</li><li>Multer for uploads; photos are saved in the database so serverless hosts work</li><li><code>LAB_MODE=vuln|secure</code> toggles every IDOR check</li></ul></div>
     <div class="layer" style="--c:var(--db)"><span class="tag">db/</span><h3>PostgreSQL + Prisma</h3>
       <ul><li>Prisma schema is the single source of truth for tables</li><li>Integer auto-increment IDs, which makes IDOR easy to find by counting up</li><li>Seed script creates users, creators, premium posts, DMs, invoices</li></ul></div>
   </div>
@@ -227,8 +227,7 @@ erDiagram
   <table>
     <thead><tr><th>Method · Path</th><th>Does</th><th>Guard (secure mode)</th><th></th></tr></thead>
     <tbody>
-      <tr><td><code>GET · POST /gate</code></td><td>Lab password screen (only when <code>LAB_GATE_PASSWORD</code> is set)</td><td>none</td><td></td></tr>
-      <tr><td><code>POST /auth/register · /login · /logout</code></td><td>Account and session</td><td>lab password, if set</td><td></td></tr>
+      <tr><td><code>POST /auth/register · /login · /logout</code></td><td>Account and session</td><td>none</td><td></td></tr>
       <tr><td><code>GET /feed</code></td><td>Posts from people you follow, newest first</td><td>logged in</td><td></td></tr>
       <tr><td><code>GET /users/:username</code></td><td>Profile and grid</td><td>respects isPrivate</td><td></td></tr>
       <tr><td><code>PATCH /users/:id</code></td><td>Edit profile, email, bio</td><td><code>:id === me.id</code></td><td><span class="pill v">IDOR-2</span></td></tr>
@@ -322,7 +321,7 @@ sequenceDiagram
 <section id="idor">
   <h2>Planned IDOR flaws</h2>
   <p>Each flaw is one missing line in one controller, so you can point to it in your report. All of them are fixed when <code>LAB_MODE=secure</code>.</p>
-  <p class="warn"><strong>Run it on localhost, an isolated lab VM, or online only behind <code>LAB_GATE_PASSWORD</code>.</strong> These flaws are real. Use the seeded fake data and test cards, never real accounts or payment details.</p>
+  <p class="warn"><strong>Anyone with the link can use a deployed lab, and these flaws are real.</strong> Use only the seeded fake data and test cards, never a real email or password, and switch to <code>LAB_MODE=secure</code> when you aren't demonstrating.</p>
 
   <div class="vuln"><div class="head"><h3>IDOR-1 · Premium content bypass</h3><span class="pill v">horizontal · read</span></div>
     <p><code>GET /api/posts/:id</code> returns subscriber-only posts to anyone who changes the number. This is the flagship flaw because it directly defeats the subscription feature.</p>
@@ -386,7 +385,7 @@ await db.user.update({ where: { id: me.id }, data });</pre></div>
 │  └─ src/
 │     ├─ app.ts              <span class="c"># the Express app (used by server.ts and api/index.ts)</span>
 │     ├─ server.ts           <span class="c"># runs app.ts as a normal server</span>
-│     ├─ middleware/         <span class="c"># labGate.ts, auth.ts, requireAdmin.ts, rateLimit.ts</span>
+│     ├─ middleware/         <span class="c"># auth.ts, requireAdmin.ts, rateLimit.ts</span>
 │     ├─ lib/access.ts       <span class="c"># canView(), isParticipant(), isOwner(), skipped when LAB_MODE=vuln</span>
 │     ├─ lib/lab.ts          <span class="c"># LAB_MODE switch and flaw list</span>
 │     ├─ routes/             <span class="c"># auth, users, posts, follows, messages,</span>
@@ -397,7 +396,7 @@ await db.user.update({ where: { id: me.id }, data });</pre></div>
 │     ├─ api/                <span class="c"># fetch helper and types</span>
 │     ├─ pages/              <span class="c"># Feed, Explore, Profile, Post, NewPost, Messages, Settings, Invoice, Checkout</span>
 │     ├─ pages/admin/        <span class="c"># Overview, Users, Reports, Subscriptions, Audit log, Lab controls</span>
-│     └─ components/         <span class="c"># Layout, PostCard, LabGate, shared UI</span>
+│     └─ components/         <span class="c"># Layout, PostCard, shared UI</span>
 └─ docs/
    ├─ architecture.md · deployment.md
    ├─ shutterbox-architecture.html  <span class="c"># this document</span>
@@ -421,7 +420,7 @@ flowchart TB
   <div class="grid3">
     <div class="layer" style="--c:var(--accent)"><span class="tag">1 · settings</span><h3>Root directory</h3><ul><li>Repository root, not <code>frontend</code></li><li>Commands come from <code>vercel.json</code></li></ul></div>
     <div class="layer" style="--c:var(--db)"><span class="tag">2 · storage</span><h3>Connect Neon</h3><ul><li>Adds <code>DATABASE_URL</code> and <code>DATABASE_URL_UNPOOLED</code></li><li>Build applies migrations and seeds once</li></ul></div>
-    <div class="layer" style="--c:var(--vuln)"><span class="tag">3 · variables</span><h3>Secrets and lab</h3><ul><li><code>JWT_SECRET</code>, <code>WEBHOOK_SECRET</code></li><li><code>LAB_MODE</code>, <code>LAB_GATE_PASSWORD</code></li><li>Redeploy after changing them</li></ul></div>
+    <div class="layer" style="--c:var(--vuln)"><span class="tag">3 · variables</span><h3>Secrets and lab</h3><ul><li><code>JWT_SECRET</code>, <code>WEBHOOK_SECRET</code></li><li><code>LAB_MODE</code> (vuln or secure)</li><li>Redeploy after changing them</li></ul></div>
   </div>
 </section>
 
@@ -433,7 +432,7 @@ flowchart TB
     <li><h3>Core app and subscriptions <span class="pill s">done</span></h3><p>Upload, feed, profile, likes, comments, follows, DMs, subscriptions with the mock provider, locked posts.</p></li>
     <li><h3>Admin panel and access layer <span class="pill s">done</span></h3><p>The <code>/admin</code> pages, <code>requireAdmin</code>, audit log, and <code>lib/access.ts</code>.</p></li>
     <li><h3>IDOR flaws and write-ups <span class="pill s">done</span></h3><p><code>LAB_MODE=vuln</code> opens all six; <code>npm run lab:check</code> proves each one; a write-up per flaw.</p></li>
-    <li><h3>Online deployment <span class="pill s">done</span></h3><p>Vercel function plus Neon, photos in the database, and a lab password in front of the whole site.</p></li>
+    <li><h3>Online deployment <span class="pill s">done</span></h3><p>Vercel function plus Neon, with photos stored in the database.</p></li>
   </ol>
 </section>
 </div>

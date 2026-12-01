@@ -6,5 +6,8 @@
   "scripts": {
     "vercel-install": "npm ci --prefix backend && npm ci --prefix frontend",
     "vercel-build": "sh scripts/vercel-build.sh"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

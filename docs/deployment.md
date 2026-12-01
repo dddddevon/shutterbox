@@ -52,9 +52,11 @@ All of this is in the Vercel website.
 1. **Root Directory.** Project → **Settings → Build and Deployment** (called **General** in some
    versions). Make sure **Root Directory** is empty, meaning the repository root, *not* `frontend`.
    Framework Preset can be "Other". Leave the build, output and install command overrides off,
-   because `vercel.json` sets them.
-2. **Database.** Project → **Storage** → **Create Database** → **Neon** (Postgres) → create it
-   and **connect it to this project** for all environments. This adds `DATABASE_URL` and
+   because `vercel.json` sets them. The Node.js version comes from `package.json` (22.x), so the
+   dashboard's Node setting doesn't matter.
+2. **Database.** Project → **Storage** → **Create Database** → **Neon** (Postgres), or if there's
+   no Storage item, **Integrations → Browse Marketplace → Neon**. Create it and **connect it to this
+   project** for all environments. This adds `DATABASE_URL` and
    `DATABASE_URL_UNPOOLED` automatically.
 3. **Environment variables.** Project → **Settings → Environment Variables**, add:
 
@@ -63,24 +65,27 @@ All of this is in the Vercel website.
    | `JWT_SECRET` | a long random string (signs login cookies) |
    | `WEBHOOK_SECRET` | another long random string (signs payment events) |
    | `LAB_MODE` | `vuln` (flaws on) or `secure` (all checks on) |
-   | `LAB_GATE_PASSWORD` | a password only you know (see below) |
 
 4. **Redeploy.** **Deployments** → the latest one → **⋯ → Redeploy**. The build log should show
    `All migrations have been successfully applied` and `Seeded 6 users and 11 posts`.
-5. **Open the site.** Enter the lab password, then log in as `eve` / `password123` or create an
-   account.
+5. **Open the site.** Log in as `eve` / `password123` or create an account.
 
-## The lab password
+Everything else on the Vercel project page (Fluid Compute, Deployment Protection, Function Region,
+analytics) can stay at its default.
 
-A deliberately vulnerable app on the public internet gets found by bots quickly. With
-`LAB_GATE_PASSWORD` set, the API refuses every request until the visitor enters that password on
-the "Security lab" screen. A cookie then remembers it for 30 days. Behind it the app works
-normally. Keep it set whenever `LAB_MODE=vuln`.
+## Keeping a public lab safe
 
-Scripts can pass it as HTTP Basic auth (user `lab`). To run the exploit check against the deployed site:
+A deployed lab is reachable by anyone who has the link, and the flaws are real. The data is fake,
+so the main risks are strangers changing it or uploading their own pictures. To keep it tidy:
+
+- Never register with a real email address or a password you use elsewhere.
+- Set `LAB_MODE=secure` (and redeploy) when you aren't demonstrating the flaws.
+- Reset the data after demos, and delete the deployment when the project is over.
+
+To run the exploit check against the deployed site:
 ```bash
 cd backend
-LAB_GATE_PASSWORD=yourpassword API_URL=https://your-app.vercel.app npm run lab:check
+API_URL=https://your-app.vercel.app npm run lab:check
 ```
 
 ## Resetting the data
@@ -90,7 +95,7 @@ Log in as `admin` → **Admin panel → Lab controls → Reset**. This also undo
 ## Other hosts
 
 - **Render:** **New → Blueprint** → pick the repository. `render.yaml` creates the web service
-  and database and asks for `LAB_GATE_PASSWORD`. The free service sleeps when idle.
+  and database. The free service sleeps when idle.
 - **Any Docker host:** the root `Dockerfile` builds one image where Express serves both the API and
   the built pages. Give it `DATABASE_URL`, `JWT_SECRET`, `WEBHOOK_SECRET`, `TRUST_PROXY=1` and the
   lab variables.

@@ -7,12 +7,10 @@ import { messages } from "./messages.js";
 import { subscriptions, invoices, billing } from "./subscriptions.js";
 import { admin } from "./admin.js";
 import { labStatus } from "../lib/lab.js";
-import { gate } from "../middleware/labGate.js";
 
 export const api = Router();
 
 api.get("/health", (_req, res) => res.json({ ok: true, lab: labStatus().mode }));
-api.use("/gate", gate);
 api.use("/auth", auth);
 api.use("/users", users);
 api.use("/", posts); // /feed, /explore, /posts/*
