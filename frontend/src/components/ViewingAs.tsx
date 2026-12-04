@@ -10,7 +10,7 @@ export default function ViewingAs({ compact = false }: { compact?: boolean }) {
       <label htmlFor={compact ? "viewing-as-mobile" : "viewing-as"} className={compact ? "sr-only" : "label"}>Viewing as</label>
       <select
         id={compact ? "viewing-as-mobile" : "viewing-as"}
-        className="rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm"
+        className="rounded-full border-0 bg-white px-3 py-2 text-sm font-medium shadow-sm ring-1 ring-brand-100 focus:outline-none focus:ring-4 focus:ring-brand-200"
         value={me?.username ?? ""}
         onChange={async (e) => {
           await switchTo(e.target.value);

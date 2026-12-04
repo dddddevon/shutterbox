@@ -40,9 +40,9 @@ export default function NewPost() {
 
   return (
     <form onSubmit={submit} className="mx-auto grid max-w-xl gap-5">
-      <h1 className="font-display text-2xl font-bold">New post</h1>
-      <label htmlFor="new-image" className="card grid aspect-square cursor-pointer place-items-center overflow-hidden border-dashed text-center text-sm text-neutral-500 hover:bg-neutral-50">
-        {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <span>Click to choose a photo<br />JPEG, PNG, WebP or GIF, up to 4 MB</span>}
+      <div><h1 className="page-title">New post</h1><p className="page-sub">Share a photo with your followers or subscribers.</p></div>
+      <label htmlFor="new-image" className="card grid aspect-square cursor-pointer place-items-center overflow-hidden border-2 border-dashed border-brand-200 bg-gradient-to-br from-brand-50 to-blush-50 text-center text-sm text-neutral-500 transition hover:border-brand-300">
+        {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <span className="grid gap-2"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-2xl shadow-soft" aria-hidden>📷</span><span className="font-semibold text-ink">Click to choose a photo</span><span>JPEG, PNG, WebP or GIF, up to 4 MB</span></span>}
       </label>
       <input
         id="new-image"

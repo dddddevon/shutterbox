@@ -13,9 +13,9 @@ function useAdmin<T>(key: string, path: string) {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="card p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{label}</p>
-      <p className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</p>
+    <div className="card p-5">
+      <p className="text-xs font-semibold text-neutral-500">{label}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold tabular-nums tracking-tight">{value}</p>
     </div>
   );
 }
@@ -69,12 +69,12 @@ function Users() {
       <ErrorNote error={list.error ?? patch.error} />
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
+          <thead className="bg-brand-50/60 text-left text-xs font-semibold text-neutral-500">
             <tr><th className="px-3 py-2">ID</th><th>User</th><th>Email</th><th>Posts</th><th>Subscribers</th><th>Role</th><th className="pr-3">Status</th></tr>
           </thead>
           <tbody>
             {list.data?.map((u) => (
-              <tr key={u.id} className="border-t border-neutral-100">
+              <tr key={u.id} className="border-t border-brand-50">
                 <td className="px-3 py-2 tabular-nums text-neutral-500">{u.id}</td>
                 <td className="font-semibold">{u.username}</td>
                 <td className="text-neutral-600">{u.email}</td>
@@ -82,7 +82,7 @@ function Users() {
                 <td className="tabular-nums">{u._count.subscribers}</td>
                 <td>
                   <label className="sr-only" htmlFor={`role-${u.id}`}>Role for {u.username}</label>
-                  <select id={`role-${u.id}`} className="rounded border border-neutral-300 px-2 py-1 text-sm" value={u.role} onChange={(e) => patch.mutate({ id: u.id, body: { role: e.target.value as Role } })}>
+                  <select id={`role-${u.id}`} className="rounded-full border-0 bg-[#f5f3fa] px-3 py-1 text-sm ring-1 ring-brand-100" value={u.role} onChange={(e) => patch.mutate({ id: u.id, body: { role: e.target.value as Role } })}>
                     <option value="user">user</option>
                     <option value="creator">creator</option>
                     <option value="admin">admin</option>
@@ -90,7 +90,7 @@ function Users() {
                 </td>
                 <td className="pr-3">
                   <button
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${u.bannedAt ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800"}`}
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${u.bannedAt ? "bg-blush-100 text-[#b14a3a]" : "bg-mint-100 text-mint-700"}`}
                     onClick={() => patch.mutate({ id: u.id, body: { banned: !u.bannedAt } })}
                     title={u.bannedAt ? "Click to unban" : "Click to ban"}
                   >
@@ -129,7 +129,7 @@ function Content() {
       {list.data?.length === 0 && <p className="text-sm text-neutral-500">No open reports.</p>}
       {list.data?.map((r) => (
         <div key={r.id} className="card flex flex-wrap items-center gap-4 p-3">
-          <img src={r.post.imageUrl} alt="" className="h-20 w-20 rounded-lg object-cover" />
+          <img src={r.post.imageUrl} alt="" className="h-20 w-20 rounded-2xl object-cover" />
           <div className="min-w-0 flex-1 text-sm">
             <p><b>{r.post.author.username}</b>: {r.post.caption}</p>
             <p className="text-neutral-500">Reported by {r.reporter.username} {timeAgo(r.createdAt)} ago · “{r.reason}”</p>
@@ -157,19 +157,19 @@ function Subs() {
     <div className="card overflow-x-auto">
       <ErrorNote error={list.error ?? cancel.error} />
       <table className="w-full text-sm">
-        <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
+        <thead className="bg-brand-50/60 text-left text-xs font-semibold text-neutral-500">
           <tr><th className="px-3 py-2">ID</th><th>Subscriber</th><th>Creator</th><th>Price</th><th>Status</th><th>Invoices</th><th className="pr-3" /></tr>
         </thead>
         <tbody>
           {list.data?.map((s) => (
-            <tr key={s.id} className="border-t border-neutral-100">
+            <tr key={s.id} className="border-t border-brand-50">
               <td className="px-3 py-2 tabular-nums text-neutral-500">{s.id}</td>
               <td><UserChip user={s.subscriber} /></td>
               <td><UserChip user={s.creator} /></td>
               <td className="tabular-nums">{money(s.priceCents)}</td>
               <td>{s.status}</td>
               <td className="tabular-nums">{s._count.invoices}</td>
-              <td className="pr-3">{s.status === "active" && <button className="text-sm font-semibold text-red-600" onClick={() => cancel.mutate(s.id)}>Cancel</button>}</td>
+              <td className="pr-3">{s.status === "active" && <button className="text-sm font-semibold text-blush-500" onClick={() => cancel.mutate(s.id)}>Cancel</button>}</td>
             </tr>
           ))}
         </tbody>
@@ -183,7 +183,7 @@ function Subs() {
 function Audit() {
   const list = useAdmin<{ id: number; action: string; target: string; createdAt: string; admin: UserLite }[]>("audit", "/audit");
   return (
-    <div className="card divide-y divide-neutral-100">
+    <div className="card divide-y divide-brand-50">
       <ErrorNote error={list.error} />
       {list.data?.length === 0 && <p className="p-4 text-sm text-neutral-500">No admin actions yet.</p>}
       {list.data?.map((a) => (
@@ -214,12 +214,12 @@ function Lab() {
   return (
     <div className="grid gap-4">
       <p className="text-sm">
-        Mode: <b className={q.data.mode === "vuln" ? "text-orange-700" : "text-emerald-700"}>{q.data.mode}</b>. Change it with <code className="rounded bg-neutral-100 px-1">LAB_MODE=vuln|secure</code> in <code className="rounded bg-neutral-100 px-1">.env</code> and restart the API.
+        Mode: <b className={q.data.mode === "vuln" ? "text-blush-500" : "text-mint-700"}>{q.data.mode}</b>. Change it with <code className="rounded-md bg-brand-50 px-1.5">LAB_MODE=vuln|secure</code> in <code className="rounded-md bg-brand-50 px-1.5">.env</code> and restart the API.
       </p>
-      <div className="card divide-y divide-neutral-100">
+      <div className="card divide-y divide-brand-50">
         {q.data.flaws.map((f) => (
           <div key={f.id} className="flex items-start gap-3 px-4 py-3 text-sm">
-            <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${f.enabled ? "bg-orange-100 text-orange-800" : "bg-emerald-100 text-emerald-800"}`}>
+            <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${f.enabled ? "bg-blush-100 text-[#b14a3a]" : "bg-mint-100 text-mint-700"}`}>
               {f.enabled ? "OPEN" : "CLOSED"}
             </span>
             <span><b>{f.id}</b> · {f.description}</span>
@@ -270,14 +270,14 @@ export default function Admin() {
   }
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
-      <h1 className="font-display text-2xl font-bold">Admin panel</h1>
-      <nav className="flex gap-1 overflow-x-auto border-b border-neutral-200">
+      <div><h1 className="page-title">Admin panel</h1><p className="page-sub">Moderation, subscriptions and lab controls.</p></div>
+      <nav className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-soft">
         {tabs.map(([to, label]) => (
           <NavLink
             key={to}
             to={to ? `/admin/${to}` : "/admin"}
             end
-            className={({ isActive }) => `whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${isActive ? "border-ink text-ink" : "border-transparent text-neutral-500 hover:text-ink"}`}
+            className={({ isActive }) => `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${isActive ? "bg-gradient-to-r from-brand-500 to-[#a86ff0] text-white shadow-glow" : "text-neutral-500 hover:bg-brand-50 hover:text-ink"}`}
           >
             {label}
           </NavLink>
