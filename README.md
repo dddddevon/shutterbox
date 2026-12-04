@@ -2,7 +2,8 @@
 
 An ad-free photo-sharing app (feed, profiles, follows, likes, comments, DMs) with paid creator
 subscriptions and an admin panel, built as a **security lab**. It contains six deliberate IDOR
-(insecure direct object reference) flaws that you switch on or off with one setting.
+(insecure direct object reference) flaws and one command-injection CTF challenge, all switched on
+or off with one setting.
 
 > **Run it on your own machine or an isolated lab VM only.** The flaws are real. Docker binds
 > every port to `127.0.0.1`. Use the seeded fake data and test cards, never real accounts or cards.
@@ -62,7 +63,7 @@ attacker. To see things from another user's side (a victim, or the admin panel),
 
 Test cards on the mock checkout: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined.
 
-## The six flaws
+## The flaws
 
 | ID | What | Endpoint | Write-up |
 |---|---|---|---|
@@ -72,8 +73,9 @@ Test cards on the mock checkout: `4242 4242 4242 4242` succeeds, `4000 0000 0000
 | IDOR-4 | Read other people's DMs | `GET /api/conversations/:id/messages` | [docs](docs/idor-writeups/IDOR-4-read-other-dms.md) |
 | IDOR-5 | Other subscribers' invoices | `GET /api/invoices/:id` | [docs](docs/idor-writeups/IDOR-5-other-invoices.md) |
 | IDOR-6 | Promote yourself to admin | `PATCH /api/admin/users/:id` | [docs](docs/idor-writeups/IDOR-6-promote-to-admin.md) |
+| CMDI-1 | Command injection in the Ping tool (simulated shell, flag in `flag.txt`) | `POST /api/tools/ping` | [docs](docs/idor-writeups/CMDI-1-command-injection.md) |
 
-Each one is a single `isVulnerable("IDOR-n")` condition in a route file, so `grep -rn "IDOR-" backend/src`
+Each one is a single `isVulnerable("IDOR-n")` (or `"CMDI-1"`) condition in a route file, so `grep -rn "IDOR-" backend/src`
 shows you exactly where every flaw lives and what the secure check is.
 
 ### Check all flaws at once

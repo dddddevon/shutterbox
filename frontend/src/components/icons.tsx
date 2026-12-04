@@ -52,6 +52,9 @@ export const LockIcon = (p: P) => (
 export const SearchIcon = (p: P) => (
   <Svg {...p}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></Svg>
 );
+export const PulseIcon = (p: P) => (
+  <Svg {...p}><path d="M3 12h4l2.5-6 4 12 2.5-6H21" /></Svg>
+);
 export const SparkIcon = (p: P) => (
   <Svg {...p}><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M18 6l-2.6 2.6M8.6 15.4 6 18" /></Svg>
 );

@@ -6,6 +6,7 @@ import { follows } from "./follows.js";
 import { messages } from "./messages.js";
 import { subscriptions, invoices, billing } from "./subscriptions.js";
 import { admin } from "./admin.js";
+import { tools } from "./tools.js";
 import { labStatus } from "../lib/lab.js";
 
 export const api = Router();
@@ -20,3 +21,4 @@ api.use("/subscriptions", subscriptions);
 api.use("/invoices", invoices);
 api.use("/billing", billing);
 api.use("/admin", admin);
+api.use("/tools", tools);

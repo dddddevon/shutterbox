@@ -1,4 +1,4 @@
-// The lab switch. LAB_MODE=vuln turns the planted IDOR flaws on, LAB_MODE=secure turns them off.
+// The lab switch. LAB_MODE=vuln turns the planted flaws (six IDOR, one command injection) on, LAB_MODE=secure turns them off.
 // LAB_FLAWS (optional, e.g. "IDOR-1,IDOR-4") limits vuln mode to some flaws, handy for demos.
 
 export const FLAWS = {
@@ -8,6 +8,7 @@ export const FLAWS = {
   "IDOR-4": "Read other people's DMs: GET /api/conversations/:id/messages skips the participant check",
   "IDOR-5": "Other subscribers' invoices: GET /api/invoices/:id skips the owner check",
   "IDOR-6": "Promote yourself to admin: PATCH /api/admin/users/:id only checks that you are logged in",
+  "CMDI-1": "Command injection: POST /api/tools/ping pastes the host into a (simulated) shell command",
 } as const;
 
 export type FlawId = keyof typeof FLAWS;

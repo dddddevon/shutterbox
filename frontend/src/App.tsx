@@ -14,6 +14,7 @@ import Checkout from "./pages/Checkout";
 import Settings from "./pages/Settings";
 import InvoicePage from "./pages/Invoice";
 import Admin from "./pages/admin/Admin";
+import Ping from "./pages/Ping";
 
 // There's no log-in: the server always acts as a lab user (eve by default). This only covers
 // the rare case where that user was banned or deleted, for example through IDOR-6.
@@ -55,6 +56,7 @@ export default function App() {
         <Route path="messages" element={<RequireAuth><Messages /></RequireAuth>} />
         <Route path="messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
         <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
+        <Route path="tools/ping" element={<RequireAuth><Ping /></RequireAuth>} />
         <Route path="invoices/:id" element={<RequireAuth><InvoicePage /></RequireAuth>} />
         {/* Anyone can open /admin; the API decides who is really an admin. */}
         <Route path="admin/*" element={<RequireAuth><Admin /></RequireAuth>} />

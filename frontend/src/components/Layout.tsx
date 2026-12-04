@@ -2,7 +2,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useAuth } from "../auth";
 import { Avatar } from "./ui";
-import { ChatIcon, CompassIcon, HomeIcon, Logo, PlusIcon, ShieldIcon, SlidersIcon } from "./icons";
+import { ChatIcon, CompassIcon, HomeIcon, Logo, PlusIcon, PulseIcon, ShieldIcon, SlidersIcon } from "./icons";
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[15px] font-semibold transition ${
@@ -18,6 +18,7 @@ export default function Layout() {
     { to: "/explore", label: "Explore", icon: <CompassIcon /> },
     { to: "/new", label: "New post", icon: <PlusIcon /> },
     { to: "/messages", label: "Messages", icon: <ChatIcon /> },
+    { to: "/tools/ping", label: "Ping", icon: <PulseIcon /> },
     { to: "/settings", label: "Settings", icon: <SlidersIcon /> },
   ];
   return (

