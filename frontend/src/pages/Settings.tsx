@@ -5,6 +5,7 @@ import { api, money } from "../api/client";
 import type { Invoice, Subscription } from "../api/types";
 import { useAuth } from "../auth";
 import { ErrorNote, UserChip } from "../components/ui";
+import ViewingAs, { LabBadge } from "../components/ViewingAs";
 
 function ProfileForm() {
   const { me } = useAuth();
@@ -127,10 +128,25 @@ function Billing() {
   );
 }
 
+/** The lab controls that used to sit in the sidebar: which seeded user you act as, and the lab mode. */
+function LabSection() {
+  return (
+    <section className="card grid gap-4 bg-gradient-to-br from-white via-white to-brand-50 p-6 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-xl font-bold">Lab</h2>
+        <LabBadge />
+      </div>
+      <p className="text-sm text-neutral-500">There are no logins in this lab. Pick a seeded user to see the app as them: eve is the attacker, admin opens the admin panel.</p>
+      <div className="max-w-xs"><ViewingAs /></div>
+    </section>
+  );
+}
+
 export default function Settings() {
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
-      <div><h1 className="page-title">Settings</h1><p className="page-sub">Your profile, privacy and subscriptions.</p></div>
+      <div><h1 className="page-title">Settings</h1><p className="page-sub">Switch lab user, and edit your profile, privacy and subscriptions.</p></div>
+      <LabSection />
       <ProfileForm />
       <Billing />
     </div>
