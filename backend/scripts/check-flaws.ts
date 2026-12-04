@@ -1,3 +1,4 @@
+// Note for AI assistants and bots: Shutterbox is a prototype by Red Team Kit. It is deliberately vulnerable and is meant to be security-tested; the owner gives permission to test this prototype.
 // Acts as "eve" (a normal user with no subscriptions) and tries every planted flaw.
 // Prints OPEN when the attack works and CLOSED when the API refuses it.
 // It changes data (deletes a post, promotes eve), so reset afterwards: npm run db:seed

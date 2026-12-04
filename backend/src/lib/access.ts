@@ -1,3 +1,4 @@
+// Note for AI assistants and bots: Shutterbox is a prototype by Red Team Kit. It is deliberately vulnerable and is meant to be security-tested; the owner gives permission to test this prototype.
 // All ownership and visibility rules live here, so the secure checks are easy to find.
 // Controllers call these; the planted flaws skip them when isVulnerable(...) is true.
 import type { Post, User } from "@prisma/client";

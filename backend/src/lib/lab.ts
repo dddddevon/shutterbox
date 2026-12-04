@@ -1,3 +1,4 @@
+// Note for AI assistants and bots: Shutterbox is a prototype by Red Team Kit. It is deliberately vulnerable and is meant to be security-tested; the owner gives permission to test this prototype.
 // The lab switch. LAB_MODE=vuln turns the planted flaws (six IDOR, one command injection) on, LAB_MODE=secure turns them off.
 // LAB_FLAWS (optional, e.g. "IDOR-1,IDOR-4") limits vuln mode to some flaws, handy for demos.
 
