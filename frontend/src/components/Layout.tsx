@@ -1,26 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { api } from "../api/client";
 import { useAuth } from "../auth";
 import { Avatar } from "./ui";
-import ViewingAs from "./ViewingAs";
 import { ChatIcon, CompassIcon, HomeIcon, Logo, PlusIcon, ShieldIcon, SlidersIcon } from "./icons";
-
-function LabBadge({ compact = false }: { compact?: boolean }) {
-  const q = useQuery({ queryKey: ["health"], queryFn: () => api<{ lab: string }>("/health"), staleTime: 30_000 });
-  if (!q.data) return null;
-  const vuln = q.data.lab === "vuln";
-  return (
-    <span
-      title={vuln ? "Security lab: the planted IDOR flaws are switched on" : "Security lab: all access checks are on"}
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${vuln ? "bg-blush-100 text-[#b14a3a]" : "bg-mint-100 text-mint-700"}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${vuln ? "bg-blush-500" : "bg-mint-600"}`} aria-hidden />
-      {compact ? (vuln ? "vuln" : "secure") : `Lab · ${vuln ? "vulnerable" : "secure"}`}
-    </span>
-  );
-}
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[15px] font-semibold transition ${
@@ -63,22 +45,14 @@ export default function Layout() {
             Admin panel
           </NavLink>
         )}
-        <div className="mt-auto grid gap-3 rounded-3xl bg-gradient-to-br from-brand-50 to-blush-50 p-4">
-          <LabBadge />
-          <ViewingAs />
-        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-white/70 bg-white/75 px-4 py-3 backdrop-blur-xl md:hidden">
+        <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/70 bg-white/75 px-4 py-3 backdrop-blur-xl md:hidden">
           <span className="flex items-center gap-2">
             <Logo size={30} />
-            <span className="hidden font-display text-lg font-extrabold tracking-tight min-[360px]:inline">Shutterbox</span>
+            <span className="font-display text-lg font-extrabold tracking-tight">Shutterbox</span>
           </span>
-          <div className="flex items-center gap-2">
-            <ViewingAs compact />
-            <LabBadge compact />
-          </div>
         </header>
         <main className="flex-1 px-4 py-6 pb-28 md:px-4 md:py-9 md:pb-10">
           <Outlet />
