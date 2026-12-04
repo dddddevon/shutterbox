@@ -13,9 +13,9 @@ export default function InvoicePage() {
   return (
     <div className="mx-auto max-w-md">
       <Link to="/settings" className="text-sm text-neutral-500 hover:text-ink">← Settings</Link>
-      <article className="card mt-3 grid gap-4 p-6">
+      <article className="card mt-3 grid gap-5 p-7">
         <header className="flex items-baseline justify-between">
-          <h1 className="font-display text-xl font-bold">Receipt #{i.id}</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">Receipt #{i.id}</h1>
           <span className="text-sm text-neutral-500">{new Date(i.paidAt).toLocaleDateString()}</span>
         </header>
         <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">

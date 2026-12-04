@@ -56,16 +56,16 @@ export default function PostPage() {
   const canDelete = me && (me.id === post.author.id || me.role === "admin");
 
   return (
-    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-xl border border-neutral-200 bg-white md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="bg-neutral-100">
+    <div className="card mx-auto grid max-w-5xl gap-3 overflow-hidden p-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="overflow-hidden rounded-3xl bg-brand-50">
         {post.locked ? <LockedMedia post={post} /> : <img src={post.imageUrl!} alt={post.caption ?? ""} className="aspect-square w-full object-cover" />}
       </div>
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
+        <header className="flex items-center justify-between gap-2 border-b border-brand-50 px-3 pb-3 pt-2">
           <UserChip user={post.author} sub={timeAgo(post.createdAt)} />
           <VisibilityTag v={post.visibility} />
         </header>
-        <div className="grid flex-1 content-start gap-3 overflow-y-auto px-4 py-3 text-sm">
+        <div className="grid flex-1 content-start gap-3 overflow-y-auto px-3 py-4 text-[15px] leading-relaxed">
           {post.caption && (
             <p><b className="mr-1.5">{post.author.username}</b>{post.caption}</p>
           )}
@@ -77,21 +77,21 @@ export default function PostPage() {
           ))}
           {post.locked && <p className="text-neutral-500">Comments are hidden until you can see the post.</p>}
         </div>
-        <div className="grid gap-3 border-t border-neutral-200 px-4 py-3">
+        <div className="grid gap-3 border-t border-brand-50 px-1 pb-1 pt-3">
           <div className="flex flex-wrap items-center gap-4">
             <LikeButton post={post} />
             {me && !post.locked && me.id !== post.author.id && (
-              <button className="text-sm text-neutral-500 hover:text-ink" disabled={report.isSuccess} onClick={() => report.mutate()}>
+              <button className="rounded-full px-3 py-1.5 text-sm font-medium text-neutral-500 hover:bg-neutral-100 hover:text-ink" disabled={report.isSuccess} onClick={() => report.mutate()}>
                 {report.isSuccess ? "Reported" : "Report"}
               </button>
             )}
             {canDelete && !confirmDelete && (
-              <button className="text-sm text-red-600" onClick={() => setConfirmDelete(true)}>Delete</button>
+              <button className="rounded-full px-3 py-1.5 text-sm font-medium text-blush-500 hover:bg-blush-50" onClick={() => setConfirmDelete(true)}>Delete</button>
             )}
             {confirmDelete && (
               <span className="flex items-center gap-2 text-sm">
                 Delete this post?
-                <button className="font-semibold text-red-600" onClick={() => del.mutate()}>Delete</button>
+                <button className="font-semibold text-blush-500" onClick={() => del.mutate()}>Delete</button>
                 <button className="text-neutral-500" onClick={() => setConfirmDelete(false)}>Cancel</button>
               </span>
             )}

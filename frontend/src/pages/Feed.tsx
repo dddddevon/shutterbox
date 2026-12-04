@@ -8,10 +8,10 @@ import { Empty, ErrorNote, Spinner } from "../components/ui";
 export default function Feed() {
   const q = useQuery({ queryKey: ["feed"], queryFn: () => api<Post[]>("/feed") });
   return (
-    <div className="mx-auto grid max-w-xl gap-6">
+    <div className="mx-auto grid max-w-xl gap-7">
       <div>
-        <h1 className="font-display text-2xl font-bold">Home</h1>
-        <p className="text-sm text-neutral-500">Newest first, only from people you follow. No ads, no suggested posts.</p>
+        <h1 className="page-title">Home</h1>
+        <p className="page-sub">Newest first, only from people you follow. No ads, no suggested posts.</p>
       </div>
       {q.isLoading && <Spinner />}
       <ErrorNote error={q.error} />

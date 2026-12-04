@@ -38,13 +38,13 @@ function ProfileForm() {
 
   return (
     <form
-      className="card grid gap-4 p-6"
+      className="card grid gap-5 p-6 sm:p-8"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         save.mutate();
       }}
     >
-      <h2 className="font-display text-lg font-semibold">Profile</h2>
+      <h2 className="font-display text-xl font-bold">Profile</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="set-name">Display name</label>
@@ -73,7 +73,7 @@ function ProfileForm() {
       <ErrorNote error={save.error} />
       <div className="flex items-center gap-3">
         <button className="btn-primary" disabled={save.isPending}>Save</button>
-        {save.isSuccess && <span className="text-sm text-emerald-700">Saved</span>}
+        {save.isSuccess && <span className="rounded-full bg-mint-100 px-3 py-1 text-sm font-semibold text-mint-700">Saved ✓</span>}
       </div>
     </form>
   );
@@ -88,8 +88,8 @@ function Billing() {
     onSuccess: () => qc.invalidateQueries(),
   });
   return (
-    <section className="card grid gap-5 p-6">
-      <h2 className="font-display text-lg font-semibold">Subscriptions and receipts</h2>
+    <section className="card grid gap-5 p-6 sm:p-8">
+      <h2 className="font-display text-xl font-bold">Subscriptions and receipts</h2>
       <div className="grid gap-3">
         {subs.data?.length === 0 && <p className="text-sm text-neutral-500">You don't subscribe to anyone yet.</p>}
         {subs.data?.map((s) => (
@@ -105,13 +105,13 @@ function Billing() {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-neutral-500">
+            <tr className="text-left text-xs font-semibold text-neutral-500">
               <th className="py-2">Receipt</th><th>Creator</th><th>Amount</th><th>Paid</th>
             </tr>
           </thead>
           <tbody>
             {invoices.data?.map((i) => (
-              <tr key={i.id} className="border-t border-neutral-100">
+              <tr key={i.id} className="border-t border-brand-50">
                 {/* IDOR-5 target: receipts are addressed by a sequential id. */}
                 <td className="py-2"><Link className="font-semibold text-brand-600" to={`/invoices/${i.id}`}>#{i.id}</Link></td>
                 <td>{i.subscription.creator.username}</td>
@@ -130,7 +130,7 @@ function Billing() {
 export default function Settings() {
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
-      <h1 className="font-display text-2xl font-bold">Settings</h1>
+      <div><h1 className="page-title">Settings</h1><p className="page-sub">Your profile, privacy and subscriptions.</p></div>
       <ProfileForm />
       <Billing />
     </div>

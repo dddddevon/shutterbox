@@ -32,12 +32,14 @@ export default function ProfilePage() {
   const p = q.data;
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-8">
-      <section className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <Avatar user={p} size={112} />
+    <div className="mx-auto grid max-w-4xl gap-6">
+      <section className="card overflow-hidden">
+        <div className="h-32 bg-gradient-to-r from-brand-200 via-[#e9d8ff] to-blush-200 sm:h-40" aria-hidden />
+        <div className="flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-end sm:px-8">
+        <div className="-mt-14 sm:-mt-16"><span className="inline-block rounded-full bg-white p-1.5 shadow-soft"><Avatar user={p} size={112} /></span></div>
         <div className="grid min-w-0 flex-1 gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-2xl font-bold">{p.username}</h1>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight">{p.username}</h1>
             {p.isMe ? (
               <Link to="/settings" className="btn-ghost">Edit profile</Link>
             ) : (
@@ -49,27 +51,28 @@ export default function ProfilePage() {
               </>
             )}
           </div>
-          <div className="flex gap-6 text-sm">
-            <span><b>{p._count.posts}</b> posts</span>
-            <span><b>{p._count.followers}</b> followers</span>
-            <span><b>{p._count.following}</b> following</span>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-brand-700"><b>{p._count.posts}</b> posts</span>
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-brand-700"><b>{p._count.followers}</b> followers</span>
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-brand-700"><b>{p._count.following}</b> following</span>
           </div>
           <div className="text-sm">
             <p className="font-semibold">{p.displayName}</p>
             <p className="whitespace-pre-line text-neutral-700">{p.bio}</p>
-            {p.isPrivate && <p className="mt-1 text-xs text-neutral-500">🔒 Private account: posts are for followers.</p>}
+            {p.isPrivate && <p className="mt-2 inline-block rounded-full bg-neutral-100 px-3 py-1 text-xs text-neutral-600">🔒 Private account: posts are for followers.</p>}
           </div>
+        </div>
         </div>
       </section>
 
       {p.subscriptionPriceCents && !p.isMe && (
-        <section className="card flex flex-wrap items-center justify-between gap-4 border-amber-200 bg-amber-50 p-4">
+        <section className="card flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-blush-50 via-white to-brand-50 p-5 sm:px-8">
           <div>
-            <p className="font-display font-semibold">Subscribe to {p.username}</p>
+            <p className="font-display text-lg font-bold">✨ Subscribe to {p.username}</p>
             <p className="text-sm text-neutral-600">{money(p.subscriptionPriceCents)}/month · unlocks every subscriber post · cancel anytime</p>
           </div>
           {p.subscribedByMe ? (
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">Subscribed</span>
+            <span className="rounded-full bg-mint-100 px-4 py-1.5 text-sm font-semibold text-mint-700">Subscribed ✓</span>
           ) : (
             <button className="btn-primary" disabled={subscribe.isPending} onClick={() => subscribe.mutate(p)}>
               Subscribe for {money(p.subscriptionPriceCents)}
@@ -82,7 +85,7 @@ export default function ProfilePage() {
       {p.posts.length === 0 ? (
         <Empty title="No posts yet" />
       ) : (
-        <div className="grid grid-cols-3 gap-1">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {p.posts.map((post) => <PostTile key={post.id} post={post} />)}
         </div>
       )}

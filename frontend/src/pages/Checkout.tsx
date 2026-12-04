@@ -44,9 +44,9 @@ export default function Checkout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 px-4 py-10">
-      <div className="mx-auto grid max-w-3xl overflow-hidden rounded-2xl bg-white shadow-sm md:grid-cols-2">
-        <div className="grid content-start gap-4 bg-slate-900 p-8 text-white">
+    <div className="min-h-screen px-4 py-10">
+      <div className="mx-auto grid max-w-3xl overflow-hidden rounded-4xl bg-white shadow-lift md:grid-cols-2">
+        <div className="grid content-start gap-4 bg-gradient-to-br from-[#2b2350] to-[#4a3a8c] p-8 text-white">
           <p className="text-xs font-bold uppercase tracking-widest text-slate-400">MockPay · test mode</p>
           {q.isLoading && <p className="text-slate-300">Loading…</p>}
           {q.data && (
@@ -77,7 +77,7 @@ export default function Checkout() {
                 <input id="co-address" className="input" value={billingAddress} onChange={(e) => setAddress(e.target.value)} required />
               </div>
               <ErrorNote error={error} />
-              <button className="btn bg-slate-900 text-white hover:bg-slate-800" disabled={busy}>{busy ? "Paying…" : `Pay ${money(q.data.priceCents)}`}</button>
+              <button className="btn bg-[#2b2350] text-white shadow-lift hover:bg-[#3a2f6b]" disabled={busy}>{busy ? "Paying…" : `Pay ${money(q.data.priceCents)}`}</button>
               <p className="text-xs text-slate-500">Lab only. Never enter a real card.</p>
             </>
           )}
