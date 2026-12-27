@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinLift code guide</title>
+<meta name="claude:search" content="A field guide to the TwinLift codebase, a powerlifting digital-twin web app for phone and desktop. It maps every folder and file, explains the strength model, the form-check engine and the security design, and lists what to learn and what to set up before real users. Styled like an engineering datasheet with a cobalt title strip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mute:light-dark(#4a5068,#a3aac2);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf5,#252d48);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--warn:light-dark(#b42318,#ff8a7a);--ok:light-dark(#067647,#5fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);font-weight:600;margin-top:.2em}
+h3{font-size:19px;font-weight:600;margin-top:1.4em}
+p,li{max-width:72ch}
+a{color:var(--co2)}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:0}
+pre code{background:none;padding:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--co);color:#fff}
+.top p{color:#dfe6ff;font-size:18px}
+.top a{color:#fff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:20px;font-size:15px}
+.nav a{color:#fff;text-decoration:none;border-bottom:1px solid #8fa6ff;padding:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.panel h3{margin-top:0}
+.big{font:700 clamp(28px,4vw,40px)/1 "Space Grotesk",sans-serif;color:var(--co2)}
+.zone{background:var(--zone)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td:first-child{white-space:nowrap}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.box{border:2px solid var(--co2);border-radius:10px;padding:14px;background:var(--bg)}
+.box b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px;margin-bottom:4px}
+.box small{color:var(--mute);display:block;line-height:1.45}
+.arrow{grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px}
+.eq{font:600 17px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border-left:4px solid var(--co2);padding:10px 14px;margin:12px 0;overflow-x:auto}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 42px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--co);color:#fff;display:grid;place-items:center;font:600 14px "Space Grotesk"}
+.must li::marker{color:var(--warn)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin-left:6px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--co2)}
+.bar i.neg{background:var(--warn);margin-left:auto}
+.copy{float:right;font:500 13px Inter;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:36px}
+@media(max-width:760px){.arch{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}td:first-child{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>TwinLift: your strength, simulated day by day</h1>
+<p>One web app that runs in any browser on phone, tablet, laptop or desktop and installs like an app. It models your squat, bench and deadlift from your training, food, sleep, alcohol, stress and injuries, predicts today's 1RM with a confidence range, learns from every real lift you log, and reads your form videos on your own device to find the root cause, not the cosmetic symptom.</p>
+<p><strong>Where it is:</strong> <code style="background:#0e33b8;color:#fff">twinlift/</code> in the <code style="background:#0e33b8;color:#fff">shutterbox</code> repository, branch <code style="background:#0e33b8;color:#fff">claude/elegant-newton-fjnga6</code>. About 9,500 lines of TypeScript, 49 automated tests passing.</p>
+<nav class="nav scroll" aria-label="Sections">
+<a href="#run">Run it</a><a href="#before">Before real users</a><a href="#arch">Architecture</a><a href="#map">Code map</a><a href="#twin">The twin</a><a href="#form">Form check</a><a href="#security">Security</a><a href="#learn">What to learn</a><a href="#limits">Limits and next steps</a>
+</nav>
+</div>
+</header>
+
+<section class="band" id="run">
+<div class="wrap">
+<h2>Run it in three steps</h2>
+<div class="grid">
+<div class="panel"><h3>1. Install</h3><p>Needs Node 22.13 or newer. No database server: data lives in one SQLite file.</p><pre><code>cd twinlift
+npm run install:all
+npm run fetch-models --prefix web</code></pre></div>
+<div class="panel"><h3>2. Start (development)</h3><p>Two terminals. Open <code>http://localhost:5173</code>.</p><pre><code>npm run dev:server
+npm run dev:web</code></pre></div>
+<div class="panel"><h3>3. Test</h3><p>Server: twin model + security tests. Web: pose maths + form engine.</p><pre><code>npm test</code></pre></div>
+</div>
+<p style="margin-top:18px">Production: <code>npm run build --prefix web</code>, then run the server with <code>NODE_ENV=production</code>, <code>APP_ORIGIN=https://your-domain</code> and <code>DATA_KEY</code> set. The server then serves the app and the API from one origin. Every setting is listed in <code>server/src/env.ts</code>.</p>
+</div>
+</section>
+
+<section class="band zone" id="before">
+<div class="wrap">
+<h2>Do these before anyone else signs up</h2>
+<ol class="must">
+<li><strong>Create and back up <code>DATA_KEY</code></strong> (<code>openssl rand -base64 32</code>). It encrypts every health log, medical note and authenticator secret. Lose it and that data is gone for good; leak it and the encryption is worthless. Keep it in a secrets manager, never in git.</li>
+<li><strong>Register the sign-in providers.</strong> Google: Google Cloud Console → APIs &amp; Services → Credentials → OAuth client (Web), redirect URI <code>https://your-domain/api/auth/oidc/google/callback</code>. Microsoft: Microsoft Entra admin centre → App registrations, "accounts in any organisation and personal Microsoft accounts", same path with <code>/microsoft/</code>. Apple: Apple Developer → Identifiers → Services ID + a Sign in with Apple key (.p8), path <code>/apple/</code>. Put the IDs and secrets in the environment. Providers without settings simply don't show a button.</li>
+<li><strong>Serve over HTTPS only</strong> behind a proxy or host (Fly.io, Render, Railway, a VM with Caddy). Set <code>TRUST_PROXY=1</code> when there is one proxy in front, or rate limits will see every user as the same IP.</li>
+<li><strong>Back up</strong> <code>data/twinlift.db</code> and <code>data/media/</code> daily, encrypted (for example Litestream to S3). Test a restore.</li>
+<li><strong>Write a privacy policy and terms</strong> before launch. Health data from a consumer app falls under the FTC Health Breach Notification Rule and state laws such as Washington's My Health My Data Act and California's CCPA/CPRA, even though HIPAA usually doesn't apply. Require users to be 13+ (COPPA). Get a lawyer to read it; this guide is not legal advice.</li>
+<li><strong>AI is optional</strong> and off until you set <code>ANTHROPIC_API_KEY</code> and a user turns on "AI consent". Tell users in the policy that meal photos and form numbers go to Anthropic when they use those buttons.</li>
+</ol>
+</div>
+</section>
+
+<section class="band" id="arch">
+<div class="wrap">
+<h2>One server, one web app, and the heavy video work stays on the phone</h2>
+<div class="arch">
+<div class="box"><b>Web app</b><small>React 19 + Vite, installable PWA. Charts are hand-drawn SVG. Works offline for the app shell; never caches private API data.</small></div>
+<div class="box"><b>Pose model in the browser</b><small>Google MediaPipe Pose Landmarker (WebAssembly/GPU), self-hosted. Videos are analysed on the device; only the measured numbers are saved.</small></div>
+<div class="box"><b>Shared contract</b><small><code>shared/types.ts</code> defines every request and response. <code>shared/form/</code> is the findings engine, run in the browser and again on the server.</small></div>
+<div class="arrow">↓ HTTPS, one origin, HttpOnly session cookie, CSRF header ↓</div>
+<div class="box"><b>API server</b><small>Node 22 + Express 5. Auth (OIDC, password, TOTP), validation with Zod, rate limits, security headers.</small></div>
+<div class="box"><b>Digital twin</b><small>Pure TypeScript model: fitness-fatigue simulation, Kalman filter, personal parameter fitting. No GPU, runs in milliseconds.</small></div>
+<div class="box"><b>Storage</b><small>SQLite (built into Node). Health payloads encrypted with AES-256-GCM. Media files outside the web root, metadata stripped.</small></div>
+</div>
+</div>
+</section>
+
+<section class="band zone" id="map">
+<div class="wrap">
+<h2>Code map: read in this order</h2>
+<p>Start with the contract, then the model, then the server, then the app. Each file starts with a comment explaining why it exists.</p>
+
+<h3>shared/ <span class="tag">the contract both sides compile against</span></h3>
+<div class="scroll"><table class="stack"><thead><tr><th>File</th><th>What it does</th><th>Read it to learn</th></tr></thead><tbody>
+<tr><td><code>types.ts</code></td><td>Every data shape: workouts, meals, sleep, twin output, form metrics, posts. Units are always kg on the wire.</td><td>The whole app's vocabulary in one place</td></tr>
+<tr><td><code>form/rules.ts</code></td><td>29 symptom rules (thresholds per lift and camera view), 12 root causes with evidence weights, cues and weak points, 4 strengths.</td><td>How coaching knowledge becomes data</td></tr>
+<tr><td><code>form/accessories.ts</code></td><td>Accessories per root cause and per sticking point (low/mid/high) for each lift.</td><td>Programming logic</td></tr>
+<tr><td><code>form/index.ts</code></td><td><code>buildFormReport()</code>: detects symptoms, scores root causes with a noisy-OR, discounts by tracking quality, writes the summary.</td><td>Evidence-weighted reasoning</td></tr>
+</tbody></table></div>
+
+<h3>server/src/twin/ <span class="tag">the digital twin</span></h3>
+<div class="scroll"><table class="stack"><thead><tr><th>File</th><th>What it does</th><th>Read it to learn</th></tr></thead><tbody>
+<tr><td><code>rep-curve.ts</code></td><td>Converts weight × reps @ RPE into an estimated 1RM, and back. Holds the personal "rep constant".</td><td>e1RM formulas, RPE/RIR</td></tr>
+<tr><td><code>transfer.ts</code></td><td>How much each exercise or cardio type tires each main lift.</td><td>Training stress</td></tr>
+<tr><td><code>lifestyle.ts</code></td><td>Turns logs into one record per day, then into recovery speed, adaptation and same-day modifiers.</td><td>Where sleep, food, alcohol, stress, injuries and creatine enter</td></tr>
+<tr><td><code>engine.ts</code></td><td>The day-by-day simulation and Kalman filter. The heart of the twin.</td><td>State-space models</td></tr>
+<tr><td><code>fit.ts</code></td><td>Learns your 6 personal parameters by maximum a posteriori fitting with Nelder–Mead.</td><td>Optimisation, Bayesian priors</td></tr>
+<tr><td><code>build.ts</code></td><td>Builds the dashboard response: series, forecast, factor explanations, capacity table, session plan, alerts, what-if and calibration.</td><td>Counterfactual explanations</td></tr>
+<tr><td><code>safety.ts</code></td><td>Flags conditions (blood pressure, heart, hernia, pregnancy…) that make max attempts riskier.</td><td>Responsible health UX</td></tr>
+</tbody></table></div>
+
+<h3>server/src/ <span class="tag">API, auth, storage</span></h3>
+<div class="scroll"><table class="stack"><thead><tr><th>File</th><th>What it does</th><th>Read it to learn</th></tr></thead><tbody>
+<tr><td><code>env.ts</code></td><td>Validated settings; refuses to start in production without HTTPS origin and DATA_KEY.</td><td>Fail-safe configuration</td></tr>
+<tr><td><code>app.ts</code></td><td>Middleware order: request id, security headers (CSP), CSRF check, rate limit, JSON limit, session, routes, static app.</td><td>How a hardened Express app is assembled</td></tr>
+<tr><td><code>lib/db.ts</code></td><td>The full schema (14 tables) and SQLite settings.</td><td>Data model, foreign keys, indexes</td></tr>
+<tr><td><code>lib/crypto.ts</code></td><td>AES-256-GCM field encryption bound to the row owner, scrypt passwords, SHA-256 token hashing.</td><td>Applied cryptography done safely</td></tr>
+<tr><td><code>lib/totp.ts</code></td><td>RFC 6238 authenticator codes, replay protection, recovery codes.</td><td>How 2FA apps actually work</td></tr>
+<tr><td><code>lib/users.ts</code></td><td>Profile split into public and encrypted parts; the <code>Me</code> object.</td><td>Data minimisation</td></tr>
+<tr><td><code>auth/session.ts</code></td><td>Cookie sessions, idle/absolute expiry, rotation, <code>requireAuth</code>, step-up.</td><td>Session security</td></tr>
+<tr><td><code>auth/oidc.ts</code></td><td>Google, Microsoft and Apple sign-in: PKCE, state, nonce, JWKS signature checks.</td><td>OAuth 2.0 / OpenID Connect</td></tr>
+<tr><td><code>auth/routes.ts</code></td><td>Register, login with lockout, MFA verify/setup/disable, step-up, sessions list/revoke.</td><td>Auth flows end to end</td></tr>
+<tr><td><code>routes/logs.ts</code></td><td>One generic, owner-scoped CRUD for workouts, meals, sleep, wellness, bodyweight, injuries.</td><td>Authorisation by construction</td></tr>
+<tr><td><code>routes/twin.ts</code></td><td>Twin, calibrate, simulate; caches fitted parameters by data version.</td><td>Caching expensive work</td></tr>
+<tr><td><code>routes/form.ts</code></td><td>Saves analyses; re-runs the engine on the server and ignores any report the client sends.</td><td>Never trust the client</td></tr>
+<tr><td><code>routes/media.ts</code></td><td>Uploads: magic-byte type check, EXIF/GPS stripping, quotas, access-checked streaming with range support.</td><td>Safe file handling</td></tr>
+<tr><td><code>routes/social.ts</code></td><td>Feed, explore, posts, likes, comments, follow requests; one <code>canSeePost()</code> rule.</td><td>Privacy rules in social apps</td></tr>
+<tr><td><code>routes/me.ts</code></td><td>Profile, full data export, account deletion (both need step-up).</td><td>User data rights</td></tr>
+<tr><td><code>ai/claude.ts</code></td><td>Meal-photo estimate (structured output, clamped numbers) and form coaching note, with a daily limit.</td><td>Using an LLM safely</td></tr>
+<tr><td><code>test/</code></td><td>28 tests: twin behaviour plus MFA, replay, lockout, CSRF, cross-user access, encryption at rest, upload cleaning.</td><td>Security testing</td></tr>
+</tbody></table></div>
+
+<h3>web/src/ <span class="tag">the app people use</span></h3>
+<div class="scroll"><table class="stack"><thead><tr><th>File</th><th>What it does</th><th>Read it to learn</th></tr></thead><tbody>
+<tr><td><code>lib/api.ts</code></td><td>The only place that calls the server: CSRF header, errors, step-up retry, uploads.</td><td>A disciplined API client</td></tr>
+<tr><td><code>lib/image.ts</code></td><td>Re-encodes photos through a canvas before upload (removes location data).</td><td>Privacy on the client</td></tr>
+<tr><td><code>lib/units.ts</code>, <code>auth.tsx</code></td><td>kg/lb display and plate rounding; signed-in state.</td><td>React context</td></tr>
+<tr><td><code>pose/runtime.ts</code></td><td>Loads MediaPipe from your own server, walks the video frame by frame, GPU with CPU fallback.</td><td>Running ML in the browser</td></tr>
+<tr><td><code>pose/metrics.ts</code></td><td>Rep detection, bar-speed proxy, sticking point, depth, torso angle, hip/shoulder rise, bar drift, knee cave, elbow flare, velocity loss → RPE, body proportions.</td><td>Biomechanics from landmarks</td></tr>
+<tr><td><code>pose/smoothing.ts</code>, <code>draw.ts</code></td><td>One-Euro filter against jitter; skeleton overlay.</td><td>Signal filtering</td></tr>
+<tr><td><code>pages/</code></td><td>Login, Mfa, MfaSetup, Dashboard, Log, Calibrate, Simulate, FormCheck, Profile, Settings, Feed, PostPage, NewPost, UserPage, FollowRequests.</td><td>Screens and flows</td></tr>
+<tr><td><code>components/charts/</code></td><td>e1RM chart with 95% band and forecast, factor chart, readiness meter, sparkline.</td><td>Data visualisation in SVG</td></tr>
+<tr><td><code>public/sw.js</code>, <code>manifest.webmanifest</code></td><td>Offline shell and "Add to Home Screen".</td><td>Progressive web apps</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="twin">
+<div class="wrap">
+<h2>The twin: a small physiological model that learns you</h2>
+<p>Each lift is simulated one day at a time from your first log to three weeks ahead. Three numbers carry from day to day:</p>
+<div class="eq">capacity C = B × (1 + G)<br>today's 1RM M = C × (1 − F) × A</div>
+<div class="grid">
+<div class="panel"><h3>B: baseline strength</h3><p>Estimated by a <strong>Kalman filter</strong>. Each day's best set is an observation; singles at a true max count most, high-rep sets without RPE count least. The filter also gives the 95% range on the chart.</p></div>
+<div class="panel"><h3>G: adaptation</h3><p>Builds with training (more when protein, calories and sleep are good) and fades over about 30 days without it, so long breaks show detraining.</p></div>
+<div class="panel"><h3>F: fatigue</h3><p>Jumps after hard sessions and clears with a half-life (deadlift about 2.4 days, squat 2.0, bench 1.6). Short sleep, alcohol, low protein, a calorie deficit, stress and age make that half-life longer.</p></div>
+</div>
+<p style="margin-top:16px"><strong>A</strong> is the same-day modifier: active injuries, a night under 6 hours, a hangover, caffeine, creatine once your muscles are saturated, soreness.</p>
+
+<h3>How it learns from a surprise</h3>
+<p>Your example: 180 kg × 6 for 3 sets on deadlift, the twin predicts about 230, you pull 240. When you log it under <em>Calibrate</em>, two things happen. First, the Kalman filter moves B sharply toward the truth, because a max single has very little noise. Second, <code>fit.ts</code> re-fits six personal parameters to make the whole history least surprising. In the test run that moved your rep constant from 26.6 to 23.6, which means "your heavy singles are stronger than your rep work suggests". From then on, every 6-rep set is read as a higher max for you. The app says this in plain words after each calibration.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Learned parameter</th><th>Starting value</th><th>What it means</th></tr></thead><tbody>
+<tr><td>Rep constant</td><td>26 (deadlift 24)</td><td>How fast you lose reps as weight goes up</td></tr>
+<tr><td>Fatigue half-life</td><td>1.6–2.4 days</td><td>How long a session's fatigue lingers</td></tr>
+<tr><td>Fatigue gain</td><td>≈0.015 per unit</td><td>How hard sessions hit you</td></tr>
+<tr><td>Sleep, alcohol, nutrition sensitivity</td><td>1.0</td><td>How strongly your recovery reacts to each</td></tr>
+</tbody></table></div>
+<p>Why not a neural network? You will have tens to hundreds of data points, not millions. A model with six meaningful numbers, pulled toward population averages until your data says otherwise, predicts better on that much data and can explain itself. Personalisation starts after 6 logged sessions of a lift.</p>
+
+<h3>What moves today's number</h3>
+<p>For each factor the server re-runs the last weeks with that factor set to neutral and reports the difference in kg. Seeded demo user, deadlift, after two nights of 6 drinks and 5 hours of sleep:</p>
+<div role="img" aria-label="Factor contributions: training fatigue minus 10.8 kg, creatine plus 4.7, alcohol minus 1.0, calories plus 0.5">
+<div class="bar"><span>Training fatigue</span><i class="neg" style="width:100%"></i><span>−10.8 kg</span></div>
+<div class="bar"><span>Creatine</span><i style="width:44%"></i><span>+4.7 kg</span></div>
+<div class="bar"><span>Alcohol</span><i class="neg" style="width:9%"></i><span>−1.0 kg</span></div>
+<div class="bar"><span>Calories</span><i style="width:5%"></i><span>+0.5 kg</span></div>
+</div>
+<p>Alcohol cost little here because the last deadlift session was 5 days earlier: alcohol mainly slows the clearing of fatigue that is already there. Drink right after a heavy Monday and the what-if simulator shows a much bigger hit on Thursday (that case is one of the tests).</p>
+
+<h3>Evidence behind the starting coefficients</h3>
+<ul>
+<li>Fitness-fatigue model: Banister et al., 1975.</li>
+<li>Protein: recovery and growth plateau around 1.6 g/kg/day (Morton et al., 2018 meta-analysis).</li>
+<li>Alcohol after training lowers muscle protein synthesis by about 24–37% (Parr et al., 2014).</li>
+<li>RPE / reps-in-reserve scale: Zourdos et al., 2016; Helms et al.</li>
+<li>Velocity loss vs effort: Sánchez-Medina &amp; González-Badillo, 2011.</li>
+<li>Creatine: about 2% strength once stores are saturated (multiple meta-analyses, effect size varies).</li>
+</ul>
+<p>These are starting points. Your own data adjusts them.</p>
+</div>
+</section>
+
+<section class="band zone" id="form">
+<div class="wrap">
+<h2>Form check: from video to the deep cause</h2>
+<ol class="steps">
+<li><strong>On the device:</strong> MediaPipe finds 33 body landmarks in every frame (up to 30 fps, 120 s). The video is not uploaded.</li>
+<li><strong>Measure:</strong> <code>pose/metrics.ts</code> splits reps, then measures per rep: bar-speed proxy, sticking point, depth, torso angle and how much it grows early in the lift, how fast the hips rise compared with the shoulders, torso shortening (a flexion proxy), bar drift from mid-foot, knee cave, elbow flare, lockout timing. Velocity loss across the set gives an estimated RPE.</li>
+<li><strong>Symptoms:</strong> 29 rules compare those numbers with thresholds per lift and camera angle. Front-view rules are ignored on side videos. Long femurs or arms shift the thresholds so normal leverages aren't called faults.</li>
+<li><strong>Root causes:</strong> each symptom is evidence for one or more of 12 causes, combined with a noisy-OR and discounted when tracking is poor. Example: hips shooting up + torso angle growing early + chest dropping → <em>"trunk stiffness (bracing) breaks down under load"</em>, with the measured numbers quoted as evidence.</li>
+<li><strong>Prescription:</strong> accessories for the cause and for where the bar slowed, with sets, reps and RPE, plus internal and external cues. Optional: a short coaching note written by Claude from the numbers.</li>
+</ol>
+<p><strong>Be honest with users about this:</strong> a phone camera cannot measure abdominal pressure or muscle activation. Bracing and weakness findings are inferred from movement patterns, and the app says so in every report. Side view at hip height, whole body and bar in frame, good light gives the best results.</p>
+<p>Root-cause ids: <code>bracing_loss</code>, <code>quad_weakness</code>, <code>posterior_chain_weakness</code>, <code>upper_back_position</code>, <code>lat_disengagement</code>, <code>setup_wedge</code>, <code>hip_control</code>, <code>mobility_depth</code>, <code>pec_off_chest</code>, <code>triceps_lockout</code>, <code>bench_tightness</code>, <code>set_too_hard</code>.</p>
+</div>
+</section>
+
+<section class="band" id="security">
+<div class="wrap">
+<h2>Security: each protection and the attack it stops</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Protection</th><th>Stops</th><th>Where</th></tr></thead><tbody>
+<tr><td>Sign in with Google/Microsoft/Apple: PKCE, single-use state, nonce, browser-binding cookie, JWKS signature + issuer + audience checks</td><td>Stolen codes, login CSRF, forged tokens</td><td><code>auth/oidc.ts</code></td></tr>
+<tr><td>Accounts matched by provider + subject id, never by email</td><td>Takeover through an unverified or recycled email</td><td><code>auth/routes.ts</code></td></tr>
+<tr><td>Authenticator-app MFA (required for password accounts, optional for provider accounts) + 10 hashed recovery codes; codes can't be reused</td><td>Password theft, replay</td><td><code>lib/totp.ts</code></td></tr>
+<tr><td>Step-up (fresh code or fresh provider sign-in) for export, delete, password change</td><td>Someone with your unlocked phone</td><td><code>auth/session.ts</code></td></tr>
+<tr><td>scrypt (N=2¹⁷) passwords, 12+ characters, common-password list, exponential lockout, same answer and timing for unknown emails</td><td>Cracking, guessing, account enumeration</td><td><code>lib/crypto.ts</code></td></tr>
+<tr><td>HttpOnly, Secure, SameSite=Lax, <code>__Host-</code> cookie; only its SHA-256 is stored; rotated on sign-in and MFA; 7-day idle / 30-day max</td><td>XSS token theft, DB-leak logins, session fixation</td><td><code>auth/session.ts</code></td></tr>
+<tr><td>Custom <code>X-TL-CSRF</code> header + Origin check on every change</td><td>Cross-site request forgery</td><td><code>app.ts</code></td></tr>
+<tr><td>Every query scoped to the signed-in user; others' items answer 404</td><td>IDOR (the exact bug class the Shutterbox lab teaches)</td><td>all routes, tested</td></tr>
+<tr><td>Strict Zod schemas that reject unknown fields</td><td>Mass assignment, bad data</td><td>every route</td></tr>
+<tr><td>Prepared statements only</td><td>SQL injection</td><td>everywhere</td></tr>
+<tr><td>AES-256-GCM for all health logs, conditions, anthropometry, TOTP secrets, form data; bound to the owning row</td><td>Leaked database or backups</td><td><code>lib/crypto.ts</code></td></tr>
+<tr><td>Strict CSP (own scripts only), no inline HTML rendering, HSTS, frame-ancestors none, Permissions-Policy</td><td>XSS, clickjacking</td><td><code>app.ts</code></td></tr>
+<tr><td>Uploads: type from file bytes, EXIF/GPS removed, stored outside web root, sandbox CSP + nosniff when served, quotas</td><td>Malicious files, location leaks</td><td><code>routes/media.ts</code></td></tr>
+<tr><td>Rate limits on login, MFA, uploads, posts, AI; request size limits</td><td>Brute force, abuse, cost blow-ups</td><td><code>lib/ratelimit.ts</code></td></tr>
+<tr><td>AI only with consent; minimal data; schema-forced output; numbers clamped</td><td>Privacy leaks, prompt injection via photos</td><td><code>ai/claude.ts</code></td></tr>
+<tr><td>Audit log without secrets or full IPs</td><td>Undetected account misuse</td><td><code>lib/audit.ts</code></td></tr>
+</tbody></table></div>
+<h3>Security work still worth doing</h3>
+<ul>
+<li>Passkeys (WebAuthn) as a phishing-proof second factor and password replacement.</li>
+<li>Email verification and password reset (needs an email provider such as Postmark or Amazon SES). Until then, recovery codes are the reset path.</li>
+<li>Check new passwords against Have I Been Pwned's k-anonymity API.</li>
+<li>Move rate limits to Redis before running more than one server instance.</li>
+<li>Rotate <code>DATA_KEY</code> with a key-id scheme (ciphertexts are already tagged <code>v1</code>).</li>
+<li>Run <code>npm audit</code> and Dependabot; get an outside penetration test before scaling.</li>
+</ul>
+</div>
+</section>
+
+<section class="band zone" id="learn">
+<div class="wrap">
+<h2>What to learn, in the order you'll need it</h2>
+<div class="grid">
+<div class="panel"><h3>1. TypeScript and Node</h3><p>Types, async/await, modules, npm. Practise by reading <code>shared/types.ts</code> and <code>twin/rep-curve.ts</code>.</p></div>
+<div class="panel"><h3>2. HTTP and Express</h3><p>Methods, status codes, headers, cookies, middleware order. Read <code>app.ts</code> top to bottom.</p></div>
+<div class="panel"><h3>3. SQL and SQLite</h3><p>Tables, keys, indexes, joins, transactions, prepared statements. Read <code>lib/db.ts</code>.</p></div>
+<div class="panel"><h3>4. React</h3><p>Components, state, effects, context, routing. Read <code>pages/Dashboard.tsx</code> then <code>lib/api.ts</code>.</p></div>
+<div class="panel"><h3>5. Web security</h3><p>OWASP Top 10, OWASP ASVS, cookies and SameSite, CSRF, XSS and CSP, IDOR. You already built a lab for IDOR: compare Shutterbox's flaws with TwinLift's tests.</p></div>
+<div class="panel"><h3>6. OAuth 2.0 and OpenID Connect</h3><p>Authorization code flow, PKCE, ID tokens, JWT and JWKS. Then TOTP (RFC 6238). Read <code>auth/oidc.ts</code>.</p></div>
+<div class="panel"><h3>7. Applied cryptography basics</h3><p>Hashing vs encryption, authenticated encryption (GCM), password hashing (scrypt/Argon2), why never to invent your own. Read <code>lib/crypto.ts</code>.</p></div>
+<div class="panel"><h3>8. Modelling and statistics</h3><p>Normal distributions and confidence intervals, Bayesian priors, maximum likelihood, the Kalman filter (1-D first), Nelder–Mead. Then the Banister fitness-fatigue model.</p></div>
+<div class="panel"><h3>9. Exercise science</h3><p>RPE/RIR, e1RM formulas, fatigue and supercompensation, velocity-based training, recovery nutrition, sleep. Read the sources above.</p></div>
+<div class="panel"><h3>10. Biomechanics and computer vision</h3><p>Joint angles and leverages in the squat, bench and deadlift; pose estimation and its limits (2D, occlusion, camera angle); signal smoothing.</p></div>
+<div class="panel"><h3>11. Deployment and operations</h3><p>HTTPS, reverse proxies, environment variables and secrets, backups and restore drills, logs and monitoring, Docker.</p></div>
+<div class="panel"><h3>12. Product, privacy and law</h3><p>FTC Health Breach Notification Rule, state health-privacy laws, CCPA, COPPA, app-store rules for health apps, writing a clear privacy policy, medical disclaimers.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="limits">
+<div class="wrap">
+<h2>Known limits and good next steps</h2>
+<div class="grid">
+<div class="panel"><h3>Honest limits today</h3>
+<ul>
+<li>The twin's coefficients start from research averages; they are estimates, not lab measurements. Predictions sharpen with RPE on sets and occasional real maxes.</li>
+<li>Form analysis is 2D. The pose pipeline was checked in Chromium (model loads under the strict CSP, every frame processed); the rep metrics were tested on synthetic motion. It has not yet been checked against real lifting videos and a coach's notes: do that before trusting thresholds.</li>
+<li>Body photos give proportion ratios, not a 3D body scan.</li>
+<li>Single server: SQLite and in-memory rate limits. Move to PostgreSQL and Redis to run several servers.</li>
+<li>No email yet, so no password reset by email.</li>
+</ul></div>
+<div class="panel"><h3>Next steps</h3>
+<ul>
+<li>Validate form thresholds on 50–100 labelled videos from real lifters.</li>
+<li>Import sleep, steps and heart rate from Apple Health and Google Health Connect (needs a thin native wrapper such as Capacitor).</li>
+<li>Passkeys; email verification and reset.</li>
+<li>Bar-speed tracking from a plate marker for more accurate velocity.</li>
+<li>Meet-day planner: pick attempts from the forecast.</li>
+<li>Push reminders to log sleep and food (higher data completeness → tighter predictions).</li>
+<li>Store the app in the iOS and Android stores through Capacitor, sharing this same code.</li>
+</ul></div>
+</div>
+<p style="margin-top:20px;color:var(--mute)">TwinLift gives training estimates, not medical advice. Numbers in this guide come from the project's own test runs on seeded demo data.</p>
+</div>
+</section>
+
+</body>
+</html>

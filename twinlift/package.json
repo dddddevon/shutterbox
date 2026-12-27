@@ -1,0 +1,15 @@
+{
+  "name": "twinlift",
+  "private": true,
+  "type": "module",
+  "description": "TwinLift: a powerlifting digital twin. server/ = API, web/ = installable web app (phone + desktop).",
+  "scripts": {
+    "install:all": "npm ci --prefix server && npm ci --prefix web",
+    "dev:server": "npm run dev --prefix server",
+    "dev:web": "npm run dev --prefix web",
+    "build": "npm run build --prefix web && npm run typecheck --prefix server",
+    "test": "npm test --prefix server && npm test --prefix web",
+    "start": "npm start --prefix server"
+  },
+  "engines": { "node": ">=22.13" }
+}
